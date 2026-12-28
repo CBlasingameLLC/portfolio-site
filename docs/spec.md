@@ -148,9 +148,14 @@ Interactive ones are custom elements, so they start again by themselves after a 
 - Round one gives the average difference. From round two it also gives repeatability (pooled 1σ), as a gauge study does.
 - Half-maximum edges on the three squares give 866, 1,010 and 863 nm; the instrument read 860.2, 1,011 and 887.5 nm.
 
-### Element maps
-- EDS phase, W, P and Be maps laid over the 1,000× image at −16.2, +10.8 µm, found by matching the tungsten phase to the
-  bright metal (r = 0.77). Radio buttons and CSS only.
+### Element maps and the probe
+- EDS phase, W, P and Be maps laid over the 1,000× image. The two are separate scans, so the map was fitted to the image
+  from 41 local patches (median error 0.10 µm, tilt 0.1°). Constants: `EDS` in `src/data/dram.ts`.
+- Probe: click, drag or arrow keys name the phase at a point; everything else dims. Or pick a material and see where it is.
+  The phase of each point is `src/data/dram-phases.ts` (384 × 256 cells, 4 KB, loaded on first use), read from the hue of
+  the instrument's phase map. Its areas are within 0.5 points of the instrument's.
+- Compositions are phase averages and the page says so. Nothing implies a spectrum at the clicked point.
+- Layers are radio buttons and CSS; compositions are HTML. Both work without JS.
 
 ### Control chart
 - Individuals and moving-range chart: limits are mean ± 2.66 × the average moving range of the first 10 weeks. A point is
@@ -159,6 +164,11 @@ Interactive ones are custom elements, so they start again by themselves after a 
 ### Drafting grid
 - G, or the drawing number in the footer, shows 5 mm squares, heavier every 25 mm. The Colophon can switch the letter off
   (WCAG 2.1.4). This is the only place a grid appears.
+
+### Share pictures
+- `/og/<page>.jpg`, 1200 × 630, drawn at build time by `src/lib/card.ts` from the same config as the pages. The index ring
+  is turned to the shared page; a project with a `cover` shows it behind the rim. New pages and projects get one by themselves.
+- Text is IBM Plex outlines (`opentype.js`, build only), because the build machine has no fonts.
 
 ### Paper
 - Every page prints black on white without navigation. Resume prints as one US Letter sheet with border, zone marks and
@@ -207,7 +217,7 @@ Interactive ones are custom elements, so they start again by themselves after a 
 |---|---|---|
 | 1 Scaffold (Astro 7.3) | Astro + Tailwind v4 + MDX, tokens, `SheetLayout`, header strip, title block, dial nav, empty pages, theme toggle, Vercel project, domain | Live domain serves the empty sheets over HTTPS; `astro check` clean |
 | 2 Redesign | Quiet sheet, index ring, DRAM home page, Resources, circuit 404, language line | Cayl signs off the look on the preview |
-| 2b Features | Magnification ring, line-width challenge, element maps, control chart, Pi link budget, resume sheet, grid | Cayl signs off function on the preview |
+| 2b Features | Magnification ring, line-width challenge, element maps and probe, share pictures, control chart, Pi link budget, resume sheet, grid | Cayl signs off function on the preview |
 | 3 Content | Final links, real chess and Pi data; Cayl writes headline, project copy, bio; headshot; DRAM case study; resume | No interim wording left in `src/config/copy.ts` |
 | 4 Polish | OG images, JSON-LD, analytics, responsive and accessibility QA | Lighthouse targets met on mobile; keyboard-only and screen-reader pass |
 | 5 Launch | URL on LinkedIn, GitHub profile README, resume header, email signature | Links live |

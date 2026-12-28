@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Measures what the music server can carry and prints the JSON for src/data/pi.json. Run it on the Pi:
-#   bash pi-bench.sh /srv/music/library > pi.json
+# Measures what the music server can carry and prints the JSON for src/data/pi.json. Run it on the Pi; it takes a minute or two:
+#   bash pi-bench.sh [music folder] > pi.json        (default folder: /srv/music/library)
 # It only reads the library. Host names, addresses, serial numbers and song names are never printed.
 set -euo pipefail
-lib=${1:?Usage: bash pi-bench.sh <music folder>}
-[ -d "$lib" ] || { echo "Not a folder: $lib" >&2; exit 1; }
+lib=${1:-/srv/music/library}
+[ -d "$lib" ] || { echo "Not a folder: $lib. Add your music folder at the end of the command." >&2; exit 1; }
 say() { echo "$*" >&2; }
 temp() { [ -r /sys/class/thermal/thermal_zone0/temp ] && awk '{printf "%.0f", $1 / 1000}' /sys/class/thermal/thermal_zone0/temp || echo null; }
 

@@ -296,7 +296,11 @@
         .map((rim) => ({ rim, x: Number(rim.getAttribute('cx')), y: Number(rim.getAttribute('cy')) }));
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-      q('.path').textContent = decodeURI(location.pathname);
+      let path = location.pathname;
+      try {
+        path = decodeURI(path);
+      } catch {} // a malformed address stays as typed
+      q('.path').textContent = path;
       let ticks = '';
       for (let i = 0; i <= 20; i++) {
         const a = ((-50 + i * 5) * Math.PI) / 180, r = i % 10 ? 75 : 68;

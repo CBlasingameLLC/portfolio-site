@@ -60,3 +60,18 @@ export const sites = [
   { src: siteC, nm: 887.5 },
 ];
 export const SITE_NM = (240 * 10360) / 1536;
+
+/** The 1,000× frame, in µm. */
+export const FRAME = { w: 207.2, h: 138.13 };
+/**
+ * Where the EDS map lies on that frame, in µm: a separate scan, so it needed fitting. 41 patches matched one by one agree
+ * to 0.10 µm (median). `sx` and `sy` are the leftover tilt, about 0.1°.
+ */
+export const EDS = { x: -15.5, y: 10.99, w: 137.48, h: 91.41, sx: -0.00246, sy: 0.00183 };
+
+/** Phases of the EDS map. Compositions are averages over the whole phase, in at.%. */
+export const phases = [
+  { id: 'P1', name: 'Exposed silicon', area: 41.9, parts: [['Si', 56.0], ['O', 24.7], ['C', 18.4]] },
+  { id: 'P2', name: 'Tungsten metal', area: 16.1, parts: [['O', 52.5], ['C', 30.4], ['W', 16.4], ['Ti', 0.7]] },
+  { id: 'P3', name: 'Phosphorus-bearing oxide', note: 'Hypothesis', area: 42.0, parts: [['O', 53.1], ['Si', 33.7], ['C', 10.7], ['P', 0.8]] },
+] satisfies { id: string; name: string; note?: string; area: number; parts: [string, number][] }[];

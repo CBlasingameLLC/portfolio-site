@@ -49,6 +49,7 @@ class DieScope extends HTMLElement {
     let near = 0;
     const turn = spring(0, (p) => {
       const x = logAt(p), mag = 10 ** x, still = Math.abs(p - Math.round(p)) < 0.004;
+      labels.forEach((l, i) => (l.style.opacity = Math.abs(((logs[i] - x) * DEC) / R) > 0.23 ? '0' : '')); // before the edge cuts it
       rim.style.setProperty('--turn', `${(-(x - logs[0]) * DEC) / R}rad`);
       readout.textContent = `${(still ? fields[clamp(Math.round(p), 0, last)].mag : Number(mag.toPrecision(3))).toLocaleString('en-US')}×`;
       width.textContent = still ? `${fields[clamp(Math.round(p), 0, last)].um} µm` : length((fields[0].um * fields[0].mag) / mag);

@@ -13,30 +13,35 @@ export const resume: { title: string; entries: Entry[] }[] = [
       {
         what: 'B.S. Electrical Engineering, Micro and Nano Devices and Systems',
         where: 'Texas State University, San Marcos, TX',
-        when: '[start] to [expected graduation]',
-        points: ['Full-ride scholarship. [GPA, if you want it listed.]', '[Relevant coursework: four to six courses.]'],
+        when: 'Fall 2026 to Spring 2028 (expected)',
+        points: ['[Relevant coursework: four to six courses. GPA, if you want it listed.]'],
       },
-      { what: '[Earlier college]', where: '[School, city]', when: '[dates]' },
+      { what: '[Major]', where: 'University of Texas at Tyler', when: '[Fall 2024] to Spring 2026', points: ['Full-ride scholarship. [Here, at Texas State, or both?]'] },
     ],
   },
   {
-    title: 'Laboratory',
+    title: 'Research',
     entries: [
       {
-        what: '[Position]',
-        where: '[Lab], Ingram School of Engineering',
+        what: 'Researcher for Dr. Yoichi Miyahara',
+        where: 'Department of Physics, Texas State University',
         when: '[start] to now',
-        points: [
-          'Imaged a DRAM die fragment from 1,000× to 120,000× on a Thermo Scientific Axia ChemiSEM.',
-          'Measured tungsten line width at 928 ± 60 nm (n = 5) and array pitch at 1.106 µm.',
-          'Mapped composition by EDS and flagged a false beryllium reading as an artifact.',
-        ],
+        points: ['[What you work on, and one measured result.]'],
       },
     ],
   },
   {
     title: 'Projects',
     entries: [
+      {
+        what: 'DRAM die fragment under SEM and EDS',
+        when: '2026',
+        points: [
+          'Imaged a DRAM die fragment from 1,000× to 120,000× on a Thermo Scientific Axia ChemiSEM.',
+          'Measured tungsten line width at 928 ± 60 nm (n = 5) and array pitch at 1.106 µm.',
+          'Mapped composition by EDS and flagged a false beryllium reading as an artifact.',
+        ],
+      },
       { what: 'Raspberry Pi music server', when: '2026', points: ['[One line with a measured number.]'] },
       { what: 'Engineering Trainer', when: '2026', points: ['[One line with a measured number.]'] },
     ],

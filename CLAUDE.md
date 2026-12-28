@@ -44,6 +44,7 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
   - `src/config/copy.ts`: headline and other copy that belongs to no single project.
 - New project = new folder `src/content/projects/<slug>/index.mdx` with co-located images. No other edits needed.
 - Unfinished things go behind `showDrafts` (`src/config/stage.ts`): visible in dev and on previews, never in production.
+- Share pictures (`/og/…`) are drawn at build time from the same config; a project's `cover` appears on its own.
 - New resource = new file `src/content/resources/<slug>.yaml`. Add `links.appStore` once an app is live there.
 - Each page's "Updated" date and case-study revision rows come from git (`git log -1 --format=%cs -- <file>`) at build time.
 - Budgets: ≤60 KB JS gzipped initial per page, ≤100 KB total. Lighthouse mobile: Performance ≥90,

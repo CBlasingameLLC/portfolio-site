@@ -3,13 +3,15 @@
 import { writeFile } from 'node:fs/promises';
 
 const [user, kind = 'rapid', out = 'src/data/chess.json'] = process.argv.slice(2);
-if (!user) {
-  console.error('Usage: pnpm chess <username> [rapid|blitz|bullet] [output file]');
+const fail = (message) => {
+  console.error(message);
   process.exit(1);
-}
+};
+if (!user) fail('Usage: pnpm chess <username> [rapid|blitz|bullet] [output file]');
 const get = async (url) => {
   const res = await fetch(url, { headers: { 'User-Agent': 'portfolio-control-chart' } });
-  if (!res.ok) throw new Error(`${res.status} from ${url}`);
+  if (res.status === 404) fail(`Chess.com has no player named "${user}". The name is the last part of your profile address: chess.com/member/<name>.`);
+  if (!res.ok) fail(`Chess.com answered ${res.status} for ${url}. Try again later.`);
   return res.json();
 };
 

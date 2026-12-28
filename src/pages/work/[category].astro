@@ -25,6 +25,7 @@ const label = categories[category];
   dwg={dwgOf('work')}
   source="src/pages/work/[category].astro"
   next={{ label: 'All work', href: '/work/' }}
+  card="work"
 >
   <PageHead title={label} />
   <CategoryLinks projects={projects} current={category} />

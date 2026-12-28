@@ -1,45 +1,81 @@
 ---
-// EDS maps laid over the 1,000× backscatter image. The offset was found by matching the tungsten phase to the bright
-// metal in the image (correlation 0.77). Plain radio buttons and CSS: works without JavaScript.
+// What the die is made of: EDS maps laid over the 1,000× backscatter image, and a probe that names the phase at any
+// point. The layers are radio buttons and CSS, and the compositions are plain HTML, so both work without JavaScript.
 import { Image } from 'astro:assets';
+import { EDS, FRAME, phases } from '../data/dram';
 import bse from '../content/projects/dram-die/die-1000x.jpg';
-import phases from '../content/projects/dram-die/eds-phases.webp';
+import phaseMap from '../content/projects/dram-die/eds-phases.webp';
 import tungsten from '../content/projects/dram-die/eds-tungsten.webp';
 import phosphorus from '../content/projects/dram-die/eds-phosphorus.webp';
 import beryllium from '../content/projects/dram-die/eds-beryllium.webp';
 
-const FRAME = { w: 207.2, h: 138.13 }; // µm
-const EDS = { x: -16.2, y: 10.8, w: 138.1, h: 92.07 }; // µm, relative to the frame
-const box = [
-  `left:${((EDS.x / FRAME.w) * 100).toFixed(2)}%`,
-  `top:${((EDS.y / FRAME.h) * 100).toFixed(2)}%`,
-  `width:${((EDS.w / FRAME.w) * 100).toFixed(2)}%`,
-  `height:${((EDS.h / FRAME.h) * 100).toFixed(2)}%`,
-].join(';');
+const pct = (a: number, b: number) => `${((a / b) * 100).toFixed(3)}%`;
+const box = `left:${pct(EDS.x, FRAME.w)};top:${pct(EDS.y, FRAME.h)};width:${pct(EDS.w, FRAME.w)};height:${pct(EDS.h, FRAME.h)};transform:matrix(1,${EDS.sy},${EDS.sx},1,0,0)`;
 
 const maps = [
-  { id: 'phases', label: 'Phases', src: phases, text: 'Violet: exposed silicon. Red: tungsten metal. Yellow-green: oxide.', alt: 'Phase map: violet silicon at left, red tungsten lines at right, yellow-green oxide between them' },
+  { id: 'phases', label: 'Phases', src: phaseMap, text: 'Violet: exposed silicon. Red: tungsten metal. Yellow-green: oxide.', alt: 'Phase map: violet silicon at left, red tungsten lines at right, yellow-green oxide between them' },
   { id: 'w', label: 'Tungsten', src: tungsten, text: 'W-L map, 0 to 95 wt.%. Tungsten stays in the metal lines.', alt: 'Tungsten map, bright only on the metal lines' },
   { id: 'p', label: 'Phosphorus', src: phosphorus, text: 'P-K map, 0 to 4 wt.%. Phosphorus follows the oxide.', alt: 'Phosphorus map, brightest over the oxide' },
   { id: 'be', label: 'Beryllium', src: beryllium, text: 'Be-K map. An artifact: 942 net counts, yet reported as 36.8 at.%. Left out of the results.', alt: 'Beryllium map, tracking bare silicon' },
 ];
+const FULL = 60; // at.% at the right end of the bars
 ---
 
-<div class="maps">
+<die-probe data-frame={JSON.stringify(FRAME)} data-eds={JSON.stringify(EDS)}>
   <fieldset>
     <legend class="sr">Layer over the image</legend>
     <label><input type="radio" name="layer" value="none" checked /><span>Backscatter</span></label>
     {maps.map((m) => <label><input type="radio" name="layer" value={m.id} /><span>{m.label}</span></label>)}
   </fieldset>
-  <div class="stage">
-    <Image src={bse} alt="Backscatter image of the die at 1,000 times, the base for the element maps" widths={[640, 960, 1536]} sizes="(min-width: 1480px) 1330px, 92vw" format="webp" quality={72} loading="lazy" />
-    {maps.map((m) => <div class="map" data-map={m.id} style={box}><Image src={m.src} alt={m.alt} widths={[640, m.src.width]} sizes="62vw" format="webp" quality={82} loading="lazy" /></div>)}
+  <div class="cols">
+    <div class="view">
+      <div class="stage">
+        <Image src={bse} alt="Backscatter image of the die at 1,000 times, the base for the element maps" widths={[640, 960, 1536]} sizes="(min-width: 1480px) 960px, (min-width: 1000px) 62vw, 92vw" format="webp" quality={72} loading="lazy" />
+        <div class="eds" style={box}>
+          {maps.map((m) => <div class="map" data-map={m.id}><Image src={m.src} alt={m.alt} widths={[640, m.src.width]} sizes="(min-width: 1000px) 640px, 62vw" format="webp" quality={82} loading="lazy" /></div>)}
+          {phases.map((_, i) => <canvas data-mask={i + 1} aria-hidden="true"></canvas>)}
+        </div>
+        <button class="pin js-only" type="button" hidden aria-label="Probe point. Arrow keys move it."></button>
+        <span class="chip" aria-hidden="true" hidden></span>
+      </div>
+      <p class="dim" data-text="none">Backscatter only. Brighter means heavier atoms.</p>
+      {maps.map((m) => <p class="dim" data-text={m.id}>{m.text}</p>)}
+      <p class="say js-only" role="status">Pick a point inside the outline to identify the material.</p>
+    </div>
+    <div class="phases">
+      {
+        phases.map((p, i) => (
+          <section data-phase={i + 1}>
+            <h3>{p.name}</h3>
+            <p class="dim">
+              {p.id}, {p.area.toFixed(1)}% of the map{p.note && `. ${p.note}`}
+            </p>
+            <dl>
+              {p.parts.map(([el, v]) => (
+                <div>
+                  <dt>{el}</dt>
+                  <dd style={`--v:${((Number(v) / FULL) * 100).toFixed(1)}%`}>
+                    <i />
+                    <span class="mono">{Number(v).toFixed(1)}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <button class="js-only" type="button" aria-pressed="false" aria-label={`Show ${p.name.toLowerCase()} on the die`}>
+              Show on the die
+            </button>
+          </section>
+        ))
+      }
+      <p class="dim">Average of each phase in at.%, not a reading at one point.</p>
+    </div>
   </div>
-  <p class="dim" data-text="none">Backscatter only. Brighter means heavier atoms.</p>
-  {maps.map((m) => <p class="dim" data-text={m.id}>{m.text}</p>)}
-</div>
+</die-probe>
 
 <style>
+  die-probe {
+    display: block;
+  }
   fieldset {
     display: flex;
     flex-wrap: wrap;
@@ -77,50 +113,217 @@ const maps = [
     outline: 2px solid var(--acc);
     outline-offset: -2px;
   }
+
   .stage {
     position: relative;
     aspect-ratio: 1536 / 1024;
     overflow: hidden;
     background: #1c1c1c;
   }
+  :global(.js) .stage {
+    cursor: crosshair;
+  }
   .stage :global(img) {
     display: block;
     width: 100%;
     height: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
   }
   /* The image steps back so that a map and its printed legend can be read. */
   .stage > :global(img) {
     transition: filter 0.3s;
   }
-  .maps:not(:has(input[value='none']:checked)) .stage > :global(img) {
+  die-probe:not(:has(input[value='none']:checked)) .stage > :global(img) {
     filter: brightness(0.42);
   }
-  .map {
+  .eds {
     position: absolute;
-    opacity: 0;
-    transition: opacity 0.3s;
+    transform-origin: 0 0;
     outline: 1px solid #e3ebf2;
+    box-shadow: 0 0 0 200vmax rgb(10 12 14 / 0);
+    transition: box-shadow 0.25s;
+  }
+  .map,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .map {
     mix-blend-mode: screen;
   }
   .map[data-map='phases'] {
     mix-blend-mode: normal;
   }
-  p {
-    display: none;
+  die-probe:has(input[value='phases']:checked) [data-map='phases'],
+  die-probe:has(input[value='w']:checked) [data-map='w'],
+  die-probe:has(input[value='p']:checked) [data-map='p'],
+  die-probe:has(input[value='be']:checked) [data-map='be'] {
+    opacity: 1;
+  }
+  /* Identified: that material keeps its brightness and everything else steps back. */
+  die-probe[data-phase]:has(input[value='none']:checked) .eds {
+    box-shadow: 0 0 0 200vmax rgb(10 12 14 / 0.72);
+  }
+  die-probe[data-phase='1']:has(input[value='none']:checked) [data-mask='1'],
+  die-probe[data-phase='2']:has(input[value='none']:checked) [data-mask='2'],
+  die-probe[data-phase='3']:has(input[value='none']:checked) [data-mask='3'] {
+    opacity: 1;
+  }
+  .pin {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    cursor: move;
+    touch-action: none;
+  }
+  .pin::before,
+  .pin::after {
+    content: '';
+    position: absolute;
+    background: #ff7a66;
+  }
+  .pin::before {
+    left: 21px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+  }
+  .pin::after {
+    top: 21px;
+    left: 4px;
+    right: 4px;
+    height: 2px;
+  }
+  .chip {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 20px));
+    padding: 3px 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .chip[data-below] {
+    transform: translate(-50%, 20px);
+  }
+  .view > p {
     margin: 10px 0 0;
     font-size: 15px;
   }
-  .maps:has(input[value='phases']:checked) [data-map='phases'],
-  .maps:has(input[value='w']:checked) [data-map='w'],
-  .maps:has(input[value='p']:checked) [data-map='p'],
-  .maps:has(input[value='be']:checked) [data-map='be'] {
-    opacity: 1;
+  .view > .say {
+    margin-top: 2px;
   }
-  .maps:has(input[value='none']:checked) [data-text='none'],
-  .maps:has(input[value='phases']:checked) [data-text='phases'],
-  .maps:has(input[value='w']:checked) [data-text='w'],
-  .maps:has(input[value='p']:checked) [data-text='p'],
-  .maps:has(input[value='be']:checked) [data-text='be'] {
+  [data-text] {
+    display: none;
+  }
+  die-probe:has(input[value='none']:checked) [data-text='none'],
+  die-probe:has(input[value='phases']:checked) [data-text='phases'],
+  die-probe:has(input[value='w']:checked) [data-text='w'],
+  die-probe:has(input[value='p']:checked) [data-text='p'],
+  die-probe:has(input[value='be']:checked) [data-text='be'] {
     display: block;
   }
+
+  .phases {
+    display: grid;
+    align-content: start;
+    gap: 22px 40px;
+    margin-top: 28px;
+  }
+  section {
+    position: relative;
+    padding: 0 0 0 16px;
+  }
+  /* The same mark as on the rings: red shows which one is under the probe. */
+  section::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 1px;
+    background: var(--line);
+  }
+  section[data-found]::before {
+    width: 3px;
+    background: var(--acc);
+  }
+  h3 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .phases p {
+    margin: 0;
+    font-size: 15px;
+  }
+  dl {
+    margin: 6px 0 0;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    align-items: center;
+  }
+  dt {
+    font-size: 15px;
+  }
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding-right: 44px;
+  }
+  dd i {
+    flex: 0 0 auto;
+    width: var(--v);
+    height: 8px;
+    background: var(--line);
+    transition: background 0.2s;
+  }
+  section[data-found] dd i {
+    background: var(--ink);
+  }
+  section button {
+    min-height: 36px;
+    font-size: 15px;
+    color: var(--pm);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+  }
+  section button:hover,
+  section button[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  @media (min-width: 640px) and (max-width: 1099px) {
+    .phases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .phases > p {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1100px) {
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: clamp(28px, 3vw, 52px);
+    }
+    .phases {
+      margin-top: 0;
+    }
+  }
 </style>
+
+<script>
+  import '../scripts/probe';
+</script>

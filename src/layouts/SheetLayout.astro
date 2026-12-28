@@ -2,7 +2,8 @@
 // Every page is one sheet (spec §4): index ring, header, body, footer with the title block.
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
-import { site } from '../config/site';
+import { pages } from '../config/nav';
+import { shareSize, site } from '../config/site';
 import IndexRing from '../components/IndexRing.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -18,9 +19,12 @@ interface Props {
   next?: { label: string; href: string } | null;
   /** For pages that are not a detent on the index ring, whatever their address. */
   offRing?: boolean;
+  /** Share picture under /og/. Defaults to the page's own, or the home page's. */
+  card?: string;
 }
 
 const { title, description = site.description, dwg, source, next, offRing = false } = Astro.props;
+const card = Astro.props.card ?? pages.find((p) => p.href === `${Astro.url.pathname.replace(/\/+$/, '')}/`)?.key ?? 'index';
 const pageTitle = title === 'Index' ? `${site.name} · Electrical Engineering` : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -40,6 +44,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={new URL(`/og/${card}.jpg`, Astro.site)} />
+    <meta property="og:image:width" content={String(shareSize.w)} />
+    <meta property="og:image:height" content={String(shareSize.h)} />
+    <meta property="og:image:alt" content={card === 'index' ? `${site.name}, beside an electron microscope image of a DRAM die with one length measured on it` : `${title}, ${site.name}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Runs before paint and again on each client-side navigation: theme and JS flag.
       (function () {

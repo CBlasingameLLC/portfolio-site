@@ -24,6 +24,7 @@ const { live, source } = d.links;
   dwg={`${dwgOf('work')}-${String.fromCharCode(65 + i)}`}
   source={entry.filePath ?? 'src/content/projects'}
   next={{ label: 'All work', href: '/work/' }}
+  card={`work/${entry.id}`}
 >
   <PageHead title={d.title}><p>{d.summary}</p></PageHead>
   <dl class="fields">
