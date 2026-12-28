@@ -1,0 +1,486 @@
+---
+// 404 page: a real broken loop. 5 V, 330 Ω, a red LED and a milliammeter, with one loose jumper lead.
+// The lead is a simulated wire: it hangs, swings, pulls taut, snaps into a pad and resists being pulled out.
+// Upper pad: (5 − 2.0) / 330 = 9.1 mA through the LED. Lower pad skips the LED: 5 / 330 = 15.2 mA.
+---
+
+<jumper-bench>
+  <h1>Open circuit</h1>
+  <p class="where">Nothing is connected to <span class="mono path">this address</span>.</p>
+  <p class="say" role="status"><span class="js-only">Pick up the loose lead and find a pad.</span></p>
+  <svg viewBox="0 0 640 460" role="img" aria-label="Circuit with a 5 volt battery, a 330 ohm resistor, an LED and a milliammeter. A gap in the top wire keeps it open.">
+    <g class="wire">
+      <path d="M60 205V80H120l10-18 20 36 20-36 20 36 20-36 20 36 10-18H330"></path>
+      <path d="M500 80H580V192M580 224V400H300M120 400H60V225"></path>
+      <path d="M480 270V400"></path>
+      <path d="M38 205H82M48 225H72"></path>
+      <path class="led" d="M560 192H600L580 224ZM560 224H600"></path>
+      <path class="ray" d="M606 190L624 172M624 184V172H612M610 212L628 194M628 206V194H616"></path>
+    </g>
+    <circle class="dot" cx="480" cy="400" r="6"></circle>
+    <g class="flow">
+      <path data-on="led skip" d="M60 205V80H120l10-18 20 36 20-36 20 36 20-36 20 36 10-18H330"></path>
+      <path data-on="led" d="M500 80H580V400H300"></path>
+      <path data-on="skip" d="M480 270V400H300"></path>
+      <path data-on="led skip" d="M120 400H60V225"></path>
+    </g>
+    <path class="burst" pathLength="1" d="M544 200L520 194M546 224L524 236M566 172L560 150M594 246L600 268M562 246L552 266"></path>
+    <g class="meter">
+      <rect x="120" y="286" width="180" height="134"></rect>
+      <path class="ticks"></path>
+      <text x="144" y="336">0</text>
+      <text x="210" y="312">10</text>
+      <text x="276" y="336">20</text>
+      <text x="274" y="408">mA</text>
+      <path class="needle" d="M210 406V326"></path>
+      <circle cx="210" cy="406" r="7"></circle>
+    </g>
+    <g class="names">
+      <text x="180" y="44">330 Ω</text>
+      <text x="96" y="222" style="text-anchor:start">5 V</text>
+    </g>
+    <g class="pad"><circle cx="330" cy="80" r="15"></circle><circle cx="330" cy="80" r="5"></circle></g>
+    <g class="pad"><circle cx="500" cy="80" r="15"></circle><circle cx="500" cy="80" r="5"></circle></g>
+    <g class="pad"><circle cx="480" cy="270" r="15"></circle><circle cx="480" cy="270" r="5"></circle></g>
+    <circle class="ping" r="15" cx="500" cy="80"></circle>
+    <path class="lead" d="M330 80V350"></path>
+    <path class="lead-flow"></path>
+    <circle class="seat" cx="330" cy="80" r="11"></circle>
+    <g class="plug" transform="translate(330 350) rotate(90)">
+      <circle class="hit" r="46"></circle>
+      <rect x="-40" y="-9" width="32" height="18"></rect>
+      <circle class="tip" r="12"></circle>
+      <circle class="hole" r="4"></circle>
+    </g>
+  </svg>
+  <p class="acts">
+    <a class="btn home" href="/">Go to the index</a>
+    <button class="btn js-only" type="button">Plug it in</button>
+  </p>
+</jumper-bench>
+
+<style>
+  jumper-bench {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(28px, 5vw, 88px);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(42px, 5.4vw, 80px);
+  }
+  p {
+    margin: 0;
+  }
+  .where,
+  .say {
+    margin-top: 20px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--pm);
+  }
+  .path {
+    font-size: 17px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .say {
+    min-height: 3em;
+    color: var(--ink);
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  svg {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: 100%;
+    overflow: visible;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  svg path {
+    fill: none;
+  }
+  .wire path {
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .wire .led {
+    fill: var(--paper);
+    transition: fill 0.08s;
+  }
+  .wire .ray {
+    stroke: var(--line);
+    stroke-width: 2.5;
+    transition: stroke 0.08s;
+  }
+  .dot {
+    fill: var(--ink);
+  }
+  .pad circle {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .pad circle + circle {
+    fill: var(--ink);
+    stroke: none;
+  }
+  text {
+    fill: var(--pm);
+    font-size: 21px;
+    text-anchor: middle;
+  }
+  .meter rect {
+    fill: var(--lift);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .meter circle {
+    fill: var(--ink);
+  }
+  .meter text {
+    font-size: 18px;
+  }
+  .ticks {
+    stroke: var(--pm);
+    stroke-width: 2;
+  }
+  .needle {
+    stroke: var(--acc);
+    stroke-width: 3;
+    transform-origin: 210px 406px;
+    transform: rotate(-50deg);
+  }
+  .flow path,
+  .lead-flow {
+    stroke: var(--acc);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 0 24;
+    visibility: hidden;
+  }
+  .lead-flow {
+    stroke: var(--paper);
+    stroke-width: 4;
+    pointer-events: none;
+  }
+  .lead {
+    stroke: var(--acc);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .seat,
+  .tip,
+  .plug rect {
+    fill: var(--acc);
+  }
+  .tip,
+  .seat {
+    stroke: var(--paper);
+    stroke-width: 3;
+  }
+  .hole {
+    fill: var(--paper);
+  }
+  .hit {
+    fill: transparent;
+  }
+  :global(.js) .plug {
+    cursor: grab;
+    touch-action: none;
+  }
+  jumper-bench:global([data-held]) .plug {
+    cursor: grabbing;
+  }
+  .ping {
+    fill: none;
+    stroke: var(--acc);
+    stroke-width: 3;
+    opacity: 0;
+  }
+  .ping:global([data-go]) {
+    animation: ping 0.5s cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  .burst {
+    stroke: var(--acc);
+    stroke-width: 3;
+    stroke-linecap: round;
+    visibility: hidden;
+  }
+  /* Closed through the LED */
+  jumper-bench:global([data-state='led']) .led {
+    fill: var(--acc);
+  }
+  jumper-bench:global([data-state='led']) .ray {
+    stroke: var(--acc);
+  }
+  jumper-bench:global([data-state='led']) .burst {
+    visibility: visible;
+    animation: burst 0.35s cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  jumper-bench:global([data-state='led']) .flow [data-on~='led'],
+  jumper-bench:global([data-state='skip']) .flow [data-on~='skip'],
+  jumper-bench:global([data-state='led']) .lead-flow,
+  jumper-bench:global([data-state='skip']) .lead-flow {
+    visibility: visible;
+  }
+  jumper-bench:global([data-state='led']) .home {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  @keyframes ping {
+    from {
+      opacity: 1;
+      r: 15px;
+    }
+    to {
+      opacity: 0;
+      r: 46px;
+    }
+  }
+  @keyframes burst {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 0;
+    }
+  }
+  @media (max-width: 999px) {
+    jumper-bench {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    svg {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: 12px;
+    }
+  }
+</style>
+
+<script>
+  type Pt = { x: number; y: number };
+  const A: Pt = { x: 330, y: 80 };
+  const PADS = {
+    led: { x: 500, y: 80, mA: 9.1, title: 'Closed circuit', say: '9.1 mA. The LED is on and there is a way home.' },
+    skip: { x: 480, y: 270, mA: 15.2, title: 'Shortcut', say: '15.2 mA, but this pad skips the LED. Try the upper one.' },
+  };
+  type State = keyof typeof PADS;
+  const LEN = 270, SEGS = 18, REST = LEN / SEGS, STEP = 1 / 120, GRAVITY = 2100;
+
+  class JumperBench extends HTMLElement {
+    private frame = 0;
+    disconnectedCallback() {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+    connectedCallback() {
+      const q = <T extends Element>(s: string) => this.querySelector<T>(s)!;
+      const svg = q<SVGSVGElement>('svg'), plug = q<SVGGElement>('.plug'), lead = q<SVGPathElement>('.lead');
+      const leadFlow = q<SVGPathElement>('.lead-flow'), needle = q<SVGPathElement>('.needle'), ping = q<SVGCircleElement>('.ping');
+      const flows = [...this.querySelectorAll<SVGPathElement>('.flow path')];
+      const h1 = q<HTMLElement>('h1'), say = q<HTMLElement>('.say'), button = q<HTMLButtonElement>('button');
+      const pads = [...this.querySelectorAll<SVGCircleElement>('.pad circle:first-child')]
+        .slice(1)
+        .map((rim) => ({ rim, x: Number(rim.getAttribute('cx')), y: Number(rim.getAttribute('cy')) }));
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+      q('.path').textContent = decodeURI(location.pathname);
+      let ticks = '';
+      for (let i = 0; i <= 20; i++) {
+        const a = ((-50 + i * 5) * Math.PI) / 180, r = i % 10 ? 75 : 68;
+        ticks += `M${210 + 82 * Math.sin(a)} ${406 - 82 * Math.cos(a)}L${210 + r * Math.sin(a)} ${406 - r * Math.cos(a)}`;
+      }
+      q('.ticks').setAttribute('d', ticks);
+
+      // The lead starts held out to one side, so it swings down when the page opens.
+      const pts = Array.from({ length: SEGS + 1 }, (_, i) => {
+        const x = A.x + Math.sin(0.75) * REST * i, y = A.y + Math.cos(0.75) * REST * i;
+        return { x, y, px: x, py: y };
+      });
+      const end = pts[SEGS];
+      let held: (Pt & { dx: number; dy: number }) | null = null;
+      let state: State | null = null;
+      let angle = -50, spin = 0; // meter needle
+      let size = 1, grow = 0; // plug squash as it seats
+      let march = 0, last = 0, carry = 0, calm = 0;
+
+      /** Where the held or seated end is pinned, or null while it hangs free. */
+      const pin = (): Pt | null => {
+        if (state) {
+          const p = PADS[state];
+          // Pulling on a seated plug moves it a little before it lets go.
+          return held ? { x: p.x + (held.x - p.x) * 0.16, y: p.y + (held.y - p.y) * 0.16 } : p;
+        }
+        if (!held) return null;
+        const d = Math.hypot(held.x - A.x, held.y - A.y), k = d > LEN * 0.99 ? (LEN * 0.99) / d : 1;
+        return { x: A.x + (held.x - A.x) * k, y: A.y + (held.y - A.y) * k };
+      };
+
+      const physics = () => {
+        for (const p of pts) {
+          const vx = (p.x - p.px) * 0.991, vy = (p.y - p.py) * 0.991;
+          p.px = p.x;
+          p.py = p.y;
+          p.x += vx;
+          p.y += vy + GRAVITY * STEP * STEP;
+        }
+        const fixed = pin();
+        for (let n = 0; n < 28; n++) {
+          pts[0].x = A.x;
+          pts[0].y = A.y;
+          if (fixed) {
+            end.x = fixed.x;
+            end.y = fixed.y;
+          }
+          for (let i = 0; i < SEGS; i++) {
+            const a = pts[i], b = pts[i + 1];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = ((d - REST) / d) * 0.5;
+            a.x += dx * f;
+            a.y += dy * f;
+            b.x -= dx * f;
+            b.y -= dy * f;
+          }
+        }
+        pts[0].x = A.x;
+        pts[0].y = A.y;
+        if (fixed) {
+          end.x = fixed.x;
+          end.y = fixed.y;
+        }
+        const goal = -50 + (state ? PADS[state].mA : 0) * 5;
+        spin += (110 * (goal - angle) - 7 * spin) * STEP; // underdamped, like a real movement
+        angle = Math.max(-53, Math.min(53, angle + spin * STEP));
+        grow += (900 * (1 - size) - 26 * grow) * STEP;
+        size += grow * STEP;
+      };
+
+      const draw = () => {
+        let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 1; i < SEGS; i++) {
+          const a = pts[i], b = pts[i + 1];
+          d += `Q${a.x.toFixed(1)} ${a.y.toFixed(1)} ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
+        }
+        d += `L${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+        lead.setAttribute('d', d);
+        leadFlow.setAttribute('d', d);
+        const back = pts[SEGS - 3];
+        const turn = (Math.atan2(end.y - back.y, end.x - back.x) * 180) / Math.PI;
+        plug.setAttribute('transform', `translate(${end.x.toFixed(1)} ${end.y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${size.toFixed(3)})`);
+        needle.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+        // A pad opens up as the held plug comes near it.
+        for (const { rim, x, y } of pads) {
+          const d = held ? Math.hypot(end.x - x, end.y - y) : 999;
+          rim.setAttribute('r', (15 + 9 * Math.max(0, 1 - d / 120)).toFixed(1));
+        }
+        for (const f of [...flows, leadFlow]) f.style.strokeDashoffset = String(-march);
+      };
+
+      const settle = () => {
+        for (let i = 0; i < 900; i++) physics();
+        for (const p of pts) {
+          p.px = p.x;
+          p.py = p.y;
+        }
+        angle = -50 + (state ? PADS[state].mA : 0) * 5;
+        spin = grow = 0;
+        size = 1;
+      };
+
+      const tick = (t: number) => {
+        const dt = Math.min(0.05, (t - last) / 1000);
+        last = t;
+        carry += dt;
+        while (carry >= STEP) {
+          physics();
+          carry -= STEP;
+        }
+        if (state) march = (march + PADS[state].mA * 9 * dt) % 24;
+        draw();
+        const moving = pts.reduce((m, p) => Math.max(m, Math.abs(p.x - p.px) + Math.abs(p.y - p.py)), 0);
+        // Stop only after a run of still frames: a pendulum is also still for an instant at each end of its swing.
+        calm = held || state || moving > 0.012 || Math.abs(spin) > 0.05 ? 0 : calm + 1;
+        this.frame = calm < 30 ? requestAnimationFrame(tick) : 0;
+      };
+      const wake = () => {
+        if (reduced.matches) {
+          if (held) for (let i = 0; i < 40; i++) physics();
+          else settle();
+          draw();
+        } else if (!this.frame) {
+          last = performance.now();
+          carry = calm = 0;
+          this.frame = requestAnimationFrame(tick);
+        }
+      };
+
+      const connect = (next: State | null) => {
+        if (next === state) return;
+        state = next;
+        this.dataset.state = next ?? 'open';
+        h1.textContent = next ? PADS[next].title : 'Open circuit';
+        say.textContent = next ? PADS[next].say : 'Open again. Find a pad.';
+        button.textContent = next ? 'Unplug' : 'Plug it in';
+        navigator.vibrate?.(next ? 14 : 6);
+        if (next) {
+          size = 1.35;
+          ping.setAttribute('cx', String(PADS[next].x));
+          ping.setAttribute('cy', String(PADS[next].y));
+          ping.removeAttribute('data-go');
+          ping.getBoundingClientRect(); // restart the animation
+          ping.setAttribute('data-go', '');
+        }
+        wake();
+      };
+
+      const at = (e: PointerEvent): Pt => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+      plug.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        plug.setPointerCapture(e.pointerId);
+        const p = at(e);
+        held = { x: end.x, y: end.y, dx: end.x - p.x, dy: end.y - p.y };
+        this.dataset.held = '';
+        wake();
+      });
+      plug.addEventListener('pointermove', (e) => {
+        if (!held) return;
+        const p = at(e);
+        held.x = p.x + held.dx;
+        held.y = p.y + held.dy;
+        const from = (s: State) => Math.hypot(held!.x - PADS[s].x, held!.y - PADS[s].y);
+        // Snaps in within 36 units, lets go beyond 64: the difference is what makes it feel seated.
+        if (state) {
+          if (from(state) > 64) connect(null);
+        } else {
+          const near = (Object.keys(PADS) as State[]).find((s) => from(s) < 36);
+          if (near) connect(near);
+        }
+        wake();
+      });
+      const drop = () => {
+        if (!held) return;
+        held = null;
+        delete this.dataset.held;
+        wake();
+      };
+      plug.addEventListener('pointerup', drop);
+      plug.addEventListener('pointercancel', drop);
+      button.addEventListener('click', () => connect(state ? null : 'led'));
+
+      wake();
+    }
+  }
+  if (!customElements.get('jumper-bench')) customElements.define('jumper-bench', JumperBench);
+</script>

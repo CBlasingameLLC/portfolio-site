@@ -4,17 +4,17 @@ Personal portfolio for Cayl Blasingame, electrical engineering student at Texas 
 Full spec: `docs/spec.md`. Read it before starting any phase. This file holds the rules that apply to every session.
 
 ## Positioning
-- One line: builds the hardware first, then the software that runs on it.
+- Headline is interim (`src/config/copy.ts`); Cayl is rewriting it. Do not claim hardware builds the Work page does not show.
 - Primary audience: semiconductor fab, process, and test recruiters (Austin corridor). Frame work around process, measurement, yield.
 - Credibility: Texas State EE, Eagle Scout (Troop 333), high school salutatorian, full-ride scholarship.
 
-## Design direction: Drawing Sheet, dark-first
-- Every page is a drafting sheet: zone-marked frame (1–6, A–D), header strip (Drawn by / Project / Sheet / Date),
-  5 mm grid (heavier every 25 mm), footer with signed line and title block (Title / DWG / Date / Rev / Scale / Sheet).
-- Dark (drafting film) is the default. Light (vellum) is the alternate via toggle. Tokens live in `docs/spec.md` §4.
-- Red (`--acc`) is reserved for redlines: revision notes, "what I'd change", active-state marks. Never decoration.
-- Fonts: IBM Plex Sans Condensed (display), IBM Plex Sans (body), IBM Plex Mono (labels, data). Self-hosted.
-- Reference mockup: https://claude.ai/artifact/2ZTdgUMQzTheH9AnYDRi1z (round 2).
+## Design direction: quiet drawing sheet, dark-first
+- Drafting-film dark by default, vellum light by toggle. Tokens and principles live in `docs/spec.md` §4.
+- One title block per page, in the footer. No frame, zone marks, header strip or background grid.
+- Navigation is the index ring (spec §6). The home picture is Cayl's own DRAM micrograph, and it can be measured.
+- Red (`--acc`) marks the index, active state, measurements, live current and redlines. Never decoration.
+- Fonts: IBM Plex Sans Condensed (display), IBM Plex Sans (body), IBM Plex Mono (measured values). Self-hosted.
+- Reference prototype: https://claude.ai/artifact/NbRzXeM63KsU8USzcMiHKC
 
 ## Hard rules: do not make it look AI-generated
 - No gradients, glow, glassmorphism, blurred blobs, particles, typing effects, cursor trails.
@@ -38,16 +38,18 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
   (`src/content.config.ts`, `glob()` loader). Deployed on Vercel via Git integration. Package manager: pnpm.
 - Single sources of truth; everything else derives from them:
   - `src/config/site.ts`: site URL, name, contact links.
-  - `src/config/nav.ts`: pages, which drive dial detents, sheet numbers, and DWG numbers.
-  - `src/config/taxonomy.ts`: work categories, which drive filters, `/work/[category]` routes, and BOM values.
+  - `src/config/nav.ts`: pages, which drive ring detents and DWG numbers. `draft: true` keeps a page out of production.
+  - `src/config/taxonomy.ts`: work categories, which drive category links and `/work/[category]` routes.
+  - `src/config/copy.ts`: headline and other copy that belongs to no single project.
 - New project = new folder `src/content/projects/<slug>/index.mdx` with co-located images. No other edits needed.
-- Sheet DATE and case-study revision rows come from git (`git log -1 --format=%cs -- <file>`) at build time.
+- New resource = new file `src/content/resources/<slug>.yaml`. Add `links.appStore` once an app is live there.
+- Each page's "Updated" date and case-study revision rows come from git (`git log -1 --format=%cs -- <file>`) at build time.
 - Budgets: ≤60 KB JS gzipped initial per page, ≤100 KB total. Lighthouse mobile: Performance ≥90,
   Accessibility / Best Practices / SEO = 100. WCAG AA contrast in both themes.
-- Every page must read correctly with JS off and with `prefers-reduced-motion: reduce`. The dial nav is
+- Every page must read correctly with JS off and with `prefers-reduced-motion: reduce`. The index ring is
   progressive enhancement over a plain `<nav><ul><a>`.
 
-## Commands (once scaffolded in Phase 1)
+## Commands
 - `pnpm dev` / `pnpm build` / `pnpm preview`
 - `pnpm astro check` must pass before every commit.
 

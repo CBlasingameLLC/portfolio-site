@@ -1,0 +1,304 @@
+---
+// Backscatter image of a DRAM die with a working dimension tool: click two points, drag a line, or move either end.
+import { Image, getImage } from 'astro:assets';
+import die from '../content/projects/dram-die/die-1000x.jpg';
+
+interface Props {
+  /** Full-width layout for the project page. */
+  wide?: boolean;
+}
+const { wide = false } = Astro.props;
+
+const FIELD_UM = 207.2; // horizontal field width of the 1,000× frame
+const W = die.width;
+const H = die.height;
+const a = [372, 515];
+const b = [1000, 790];
+const um = (Math.hypot(b[0] - a[0], b[1] - a[1]) * FIELD_UM) / W;
+const loupe = await getImage({ src: die, format: 'webp', quality: 80 });
+const pct = (p: number[]) => `left:${((p[0] / W) * 100).toFixed(2)}%;top:${((p[1] / H) * 100).toFixed(2)}%`;
+---
+
+<die-measure data-w={W} data-h={H} data-um={FIELD_UM} data-a={a.join()} data-b={b.join()} data-loupe={loupe.src}>
+  <figure>
+    <div class="stage">
+      <Image
+        src={die}
+        alt="Backscatter electron image of a DRAM die fragment at 1,000 times: bright tungsten comb structures and lines cross a dark silicon field, with a torn edge at right"
+        widths={[640, 960, 1536]}
+        sizes={wide ? '(min-width: 1480px) 1330px, 92vw' : '(min-width: 1000px) 50vw, 92vw'}
+        format="webp"
+        quality={72}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <path class="hair"></path>
+        <path class="line" d={`M${a.join(' ')}L${b.join(' ')}`}></path>
+      </svg>
+      <div class="loupe" aria-hidden="true"></div>
+      <button class="end js-only" type="button" data-end="a" style={pct(a)} aria-label="Start of measurement. Arrow keys move it."></button>
+      <button class="end js-only" type="button" data-end="b" style={pct(b)} aria-label="End of measurement. Arrow keys move it."></button>
+      <output class="mono" style={pct([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 48])}>{um.toFixed(1)} µm</output>
+    </div>
+    <div class="span mono dim" aria-hidden="true"><i></i>{FIELD_UM} µm<i></i></div>
+    <figcaption>
+      <span>DRAM die, 1,000×, 20 kV.<span class="js-only"> Click two points to measure.</span></span>
+      <span class="mono xy" aria-hidden="true"></span>
+    </figcaption>
+  </figure>
+</die-measure>
+
+<style>
+  die-measure {
+    display: block;
+  }
+  figure {
+    margin: 0;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 1536 / 1024;
+    overflow: hidden;
+    background: #1c1c1c;
+  }
+  :global(.js) .stage {
+    cursor: crosshair;
+  }
+  .stage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  path {
+    fill: none;
+    stroke: #ff7a66;
+    vector-effect: non-scaling-stroke;
+  }
+  .line {
+    stroke-width: 2;
+  }
+  .hair {
+    stroke-opacity: 0.55;
+  }
+  .end {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    padding: 0;
+    cursor: move;
+    touch-action: none;
+  }
+  .end::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    background: #ff7a66;
+    transition: inset 0.15s;
+  }
+  .end:hover::before,
+  .end:focus-visible::before {
+    inset: 8px;
+  }
+  output {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 3px 9px;
+    background: var(--paper);
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .loupe {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 26%;
+    aspect-ratio: 1;
+    background-repeat: no-repeat;
+    border: 0 solid var(--paper);
+    border-width: 3px 0 0 3px;
+    pointer-events: none;
+    display: none;
+  }
+  .loupe[data-side='left'] {
+    right: auto;
+    left: 0;
+    border-width: 3px 3px 0 0;
+  }
+  .loupe::before,
+  .loupe::after {
+    content: '';
+    position: absolute;
+    background: #ff7a66;
+  }
+  .loupe::before {
+    left: 50%;
+    top: 38%;
+    bottom: 38%;
+    width: 1px;
+  }
+  .loupe::after {
+    top: 50%;
+    left: 38%;
+    right: 38%;
+    height: 1px;
+  }
+  .stage:global([data-on]) .loupe {
+    display: block;
+  }
+  .span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .span i {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .span i::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    width: 1px;
+    height: 13px;
+    background: var(--line);
+  }
+  .span i:last-child::before {
+    right: 0;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--pm);
+  }
+</style>
+
+<script>
+  type Pt = [number, number];
+
+  class DieMeasure extends HTMLElement {
+    connectedCallback() {
+      const W = Number(this.dataset.w), H = Number(this.dataset.h), scale = Number(this.dataset.um) / W;
+      const q = <T extends Element>(s: string) => this.querySelector<T>(s)!;
+      const stage = q<HTMLElement>('.stage'), out = q<HTMLOutputElement>('output'), xy = q<HTMLElement>('.xy');
+      const hair = q<SVGPathElement>('.hair'), line = q<SVGPathElement>('.line'), loupe = q<HTMLElement>('.loupe');
+      const ends = { a: q<HTMLElement>('[data-end=a]'), b: q<HTMLElement>('[data-end=b]') };
+      const pt = { a: this.dataset.a!.split(',').map(Number) as Pt, b: this.dataset.b!.split(',').map(Number) as Pt };
+      let pending = false; // first point placed, second follows the pointer
+      let press: Pt | null = null;
+      let skipClick = false;
+
+      const at = (e: PointerEvent | MouseEvent): Pt => {
+        const r = stage.getBoundingClientRect();
+        const c = (v: number, hi: number) => Math.max(0, Math.min(hi, v));
+        return [c(((e.clientX - r.left) / r.width) * W, W), c(((e.clientY - r.top) / r.height) * H, H)];
+      };
+      const place = (el: HTMLElement, [x, y]: Pt) => {
+        el.style.left = `${(x / W) * 100}%`;
+        el.style.top = `${(y / H) * 100}%`;
+      };
+      const draw = () => {
+        const [x, y] = pt.a, [u, v] = pt.b, len = Math.hypot(u - x, v - y) * scale;
+        line.setAttribute('d', `M${x} ${y}L${u} ${v}`);
+        place(ends.a, pt.a);
+        place(ends.b, pt.b);
+        out.textContent = `${len < 10 ? len.toFixed(2) : len.toFixed(1)} µm`;
+        place(out, [Math.min(W * 0.9, Math.max(W * 0.1, (x + u) / 2)), Math.min(H * 0.95, Math.max(H * 0.05, (y + v) / 2 + 48))]);
+      };
+
+      stage.addEventListener('pointermove', (e) => {
+        const p = at(e);
+        if (press && !pending && Math.hypot(p[0] - press[0], p[1] - press[1]) > 12) {
+          pt.a = press;
+          pending = true;
+        }
+        if (pending) {
+          pt.b = p;
+          draw();
+        }
+        if (e.pointerType !== 'mouse') return;
+        xy.textContent = `x ${(p[0] * scale).toFixed(1)}  y ${(p[1] * scale).toFixed(1)} µm`;
+        hair.setAttribute('d', `M0 ${p[1]}H${W}M${p[0]} 0V${H}`);
+        if (!loupe.style.backgroundImage) loupe.style.backgroundImage = `url(${this.dataset.loupe})`;
+        stage.toggleAttribute('data-on', true);
+        const zoom = stage.clientWidth * 2.6, half = loupe.clientWidth / 2;
+        loupe.style.backgroundSize = `${zoom}px auto`;
+        loupe.style.backgroundPosition = `${half - (p[0] / W) * zoom}px ${half - (p[1] / W) * zoom}px`;
+        loupe.dataset.side = p[0] > W * 0.7 && p[1] > H * 0.55 ? 'left' : 'right';
+      });
+      stage.addEventListener('pointerleave', () => {
+        stage.toggleAttribute('data-on', false);
+        hair.removeAttribute('d');
+        xy.textContent = '';
+      });
+      // Mouse: press, drag and release draws a line. Click, click works for mouse and touch.
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button === 0 && !pending && !(e.target as Element).closest('.end')) press = at(e);
+      });
+      stage.addEventListener('pointerup', () => {
+        if (press && pending) {
+          pending = false;
+          skipClick = true;
+        }
+        press = null;
+      });
+      stage.addEventListener('click', (e) => {
+        if (skipClick) return void (skipClick = false);
+        if ((e.target as Element).closest('.end') && !pending) return;
+        pt.b = at(e);
+        if (!pending) pt.a = pt.b;
+        pending = !pending;
+        draw();
+      });
+
+      for (const key of ['a', 'b'] as const) {
+        const el = ends[key];
+        let held = false;
+        el.addEventListener('pointerdown', (e) => {
+          if (pending) return;
+          held = true;
+          el.setPointerCapture(e.pointerId);
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!held) return;
+          pt[key] = at(e);
+          draw();
+        });
+        const drop = () => {
+          if (held) skipClick = true;
+          held = false;
+          setTimeout(() => (skipClick = false));
+        };
+        el.addEventListener('pointerup', drop);
+        el.addEventListener('pointercancel', drop);
+        el.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 1 : 8;
+          const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          pt[key] = [Math.max(0, Math.min(W, pt[key][0] + d[0] * step)), Math.max(0, Math.min(H, pt[key][1] + d[1] * step))];
+          draw();
+        });
+      }
+    }
+  }
+  if (!customElements.get('die-measure')) customElements.define('die-measure', DieMeasure);
+</script>

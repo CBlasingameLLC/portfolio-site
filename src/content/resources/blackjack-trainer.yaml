@@ -1,0 +1,13 @@
+# When the App Store listing is live, add its address under links as `appStore:`. The label and button follow from it.
+title: "Burn Card: Blackjack Trainer"
+summary: Blackjack strategy and card counting step by step, then a ranked ladder to test yourself on.
+runsOn: Any browser, phone or computer
+tag: Browser
+order: 5
+links:
+  web: https://blackjack-app-5k78.vercel.app
+sample:
+  question: "Hi-Lo count. The cards out are 5, K, 3, 7, A, 2. What is the running count?"
+  options: ["−1", "0", "+1"]
+  answer: 2
+  why: 5, 3 and 2 are +1 each, K and A are −1 each, 7 is 0. That leaves +1.

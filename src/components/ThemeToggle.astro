@@ -1,35 +1,28 @@
 ---
-// Dark (drafting film) is the default. The choice is stored per visitor; the head script applies it before paint.
+// Dark (drafting film) is the default. The button names the theme it switches to. The choice is stored per visitor; the head script applies it before paint.
 ---
 
-<button class="theme" type="button" data-theme-toggle aria-pressed="false">
-  <span class="k">Theme</span> <span class="v" data-theme-label>Dark</span>
+<button class="theme js-only" type="button" data-theme-toggle aria-pressed="false" aria-label="Light theme">
+  <span data-theme-label>Light</span>
 </button>
 
 <style>
   .theme {
-    all: unset;
-    cursor: pointer;
-    font: 11px var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 1px solid var(--rule);
-    padding: 5px 9px;
-    background: var(--paper);
-  }
-  .theme:focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
-  }
-  .k {
+    padding: 8px 0;
+    min-width: 44px;
+    text-align: right;
+    font-size: 15px;
     color: var(--pm);
+  }
+  .theme:hover {
+    color: var(--ink);
   }
 </style>
 
 <script>
   function label() {
     const light = document.documentElement.dataset.theme === 'light';
-    document.querySelectorAll<HTMLElement>('[data-theme-label]').forEach((el) => (el.textContent = light ? 'Light' : 'Dark'));
+    document.querySelectorAll<HTMLElement>('[data-theme-label]').forEach((el) => (el.textContent = light ? 'Dark' : 'Light'));
     document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(light)));
   }
   document.addEventListener('click', (e) => {

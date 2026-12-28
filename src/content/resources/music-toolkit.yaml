@@ -1,0 +1,8 @@
+title: Music Toolkit
+summary: A player and library manager for music files you own. No account, no subscription, no cloud.
+runsOn: Windows, or a Raspberry Pi as a server
+tag: Windows
+order: 6
+links:
+  download: https://github.com/CBlasingameLLC/custom-music-application/releases/latest
+  source: https://github.com/CBlasingameLLC/custom-music-application

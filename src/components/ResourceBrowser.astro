@@ -1,0 +1,228 @@
+---
+// Free tools: pick one on the left, read about it and try a question on the right. Without JS every entry is open.
+import type { Resource } from '../lib/resources';
+
+interface Props {
+  resources: Resource[];
+}
+const { resources } = Astro.props;
+const actions = (l: Resource['data']['links']): [string, string][] =>
+  (
+    [
+      ['Get it on the App Store', l.appStore],
+      ['Open in the browser', l.web],
+      ['Download', l.download],
+      ['Source on GitHub', l.source],
+    ] as [string, string | undefined][]
+  ).filter((x): x is [string, string] => Boolean(x[1]));
+---
+
+<resource-browser>
+  {
+    resources.map(({ id, data: r }, i) => (
+      <section id={id} data-open={i === 0 ? '' : undefined}>
+        <h2>
+          <button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`${id}-panel`}>
+            {r.title}
+            <small>{r.links.appStore ? 'App Store' : r.tag}</small>
+          </button>
+        </h2>
+        <div class="panel" id={`${id}-panel`}>
+          <p class="sum">{r.summary}</p>
+          <dl>
+            <dt>Runs on</dt>
+            <dd>{r.runsOn}</dd>
+            <dt>Cost</dt>
+            <dd>Free</dd>
+          </dl>
+          <p class="acts">
+            {actions(r.links).map(([label, href], j) => (
+              <a class:list={['btn', { first: j === 0 }]} href={href}>
+                {label}
+                <span class="sr">: {r.title}</span>
+              </a>
+            ))}
+          </p>
+          {r.sample && (
+            <div class="try js-only" data-answer={r.sample.answer} data-why={r.sample.why}>
+              <p class="dim">Try one</p>
+              <h3>{r.sample.question}</h3>
+              <div class="opts">
+                {r.sample.options.map((o) => (
+                  <button type="button" class="btn">
+                    {o}
+                  </button>
+                ))}
+              </div>
+              <p class="say dim" role="status" />
+            </div>
+          )}
+        </div>
+      </section>
+    ))
+  }
+</resource-browser>
+
+<style>
+  resource-browser {
+    display: grid;
+    margin-top: clamp(40px, 5vw, 72px);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(23px, 2.2vw, 31px);
+    letter-spacing: -0.01em;
+  }
+  h2 button {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    width: 100%;
+    padding: 19px 0;
+    border-top: 1px solid var(--hair);
+    text-align: left;
+    line-height: 1.1;
+    color: var(--pm);
+    transition: color 0.15s;
+  }
+  h2 button:hover,
+  h2 button[aria-expanded='true'] {
+    color: var(--ink);
+  }
+  small {
+    font: 14px var(--font-sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  h2 button[aria-expanded='true'] small {
+    color: var(--acc);
+  }
+  .panel {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    margin-bottom: 16px;
+    padding: clamp(22px, 3vw, 44px);
+    background: var(--lift);
+  }
+  p {
+    margin: 0;
+  }
+  .sum {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 24px;
+    margin: 0;
+    font-size: 16px;
+  }
+  dt {
+    color: var(--pm);
+  }
+  dd {
+    margin: 0;
+  }
+  .acts,
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn.first {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .btn.first:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .try {
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+  }
+  h3 {
+    margin: 4px 0 16px;
+    font: 400 21px/1.4 var(--font-sans);
+    letter-spacing: 0;
+  }
+  .opts :global([data-r='yes']) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .opts :global([data-r='no']) {
+    color: var(--pm);
+    text-decoration: line-through;
+  }
+  .say {
+    min-height: 1.6em;
+    margin-top: 14px;
+  }
+  :global(.js) section:not([data-open]) .panel {
+    display: none;
+  }
+  @media (min-width: 800px) {
+    :global(.js) resource-browser {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(28px, 5vw, 88px);
+      grid-auto-rows: max-content;
+      align-content: start;
+    }
+    :global(.js) section {
+      display: contents;
+    }
+    :global(.js) h2 {
+      grid-column: 1;
+    }
+    :global(.js) .panel {
+      grid-column: 2;
+      grid-row: 1 / span 40;
+      min-height: 480px;
+      margin: 0;
+    }
+  }
+</style>
+
+<script>
+  class ResourceBrowser extends HTMLElement {
+    private stop?: AbortController;
+    disconnectedCallback() {
+      this.stop?.abort();
+    }
+    connectedCallback() {
+      const items = [...this.querySelectorAll('section')];
+      const open = (s: Element) =>
+        items.forEach((x) => {
+          x.toggleAttribute('data-open', x === s);
+          x.querySelector('h2 button')!.setAttribute('aria-expanded', String(x === s));
+        });
+      items.forEach((s) => s.querySelector('h2 button')!.addEventListener('click', () => open(s)));
+      // /resources/#poker-trainer opens that entry.
+      const follow = () => {
+        const linked = items.find((s) => `#${s.id}` === location.hash);
+        if (linked) open(linked);
+      };
+      follow();
+      this.stop?.abort();
+      this.stop = new AbortController();
+      addEventListener('hashchange', follow, { signal: this.stop.signal });
+
+      this.querySelectorAll<HTMLElement>('.try').forEach((t) => {
+        const say = t.querySelector('.say')!;
+        t.querySelectorAll<HTMLElement>('.opts button').forEach((b, i) =>
+          b.addEventListener('click', () => {
+            const right = i === Number(t.dataset.answer);
+            b.dataset.r = right ? 'yes' : 'no';
+            say.textContent = right ? t.dataset.why! : 'Not that one. Try again.';
+          })
+        );
+      });
+    }
+  }
+  if (!customElements.get('resource-browser')) customElements.define('resource-browser', ResourceBrowser);
+</script>

@@ -1,27 +1,29 @@
 # Portfolio site spec
 
-Owner: Cayl Blasingame · Started 2026-10-03 · Reference mockup: https://claude.ai/artifact/2ZTdgUMQzTheH9AnYDRi1z
+Owner: Cayl Blasingame · Started 2026-10-03 · Redesigned 2026-12-28 · Reference prototype: https://claude.ai/artifact/NbRzXeM63KsU8USzcMiHKC
 
 ## 1. Goals
 - Land a semiconductor fab / process / test internship or co-op. Secondary: embedded and hardware roles.
-- Read as a hardware-first engineer who also ships software, not as a web developer.
+- Read as an engineer who measures and builds, and also ships software. Not as a web developer.
 - Personal and hand-built: real photos, real signature, Cayl's own words. Nothing that reads as template or AI output.
 - Grow with Cayl: new projects and pages slot in without redesign.
 
 ## 2. Sitemap
-| Route | Sheet | Content |
+| Route | On the ring | Content |
 |---|---|---|
-| `/` | 1 Index | Positioning line, CTAs (Resume, Work, Contact), 3 featured projects (Drawing view) or all work (BOM view), credentials as drawing notes |
-| `/work` | 2 Work | All work, category filter, Drawing/BOM toggle |
-| `/work/[category]` | 2 Work | Same, pre-filtered. Static route per taxonomy entry; no JS needed |
-| `/work/[slug]` | 2.n | Case study (template §5) |
-| `/about` | 3 About | Headshot, 150–250 word bio, Eagle Scout, interests, key-value facts, contact block |
-| `/resume` | 4 Resume | HTML resume: experience, leadership, education, coursework, certifications (dates + verify links), PDF download |
-| `/colophon` | 5 Colophon | Stack, fonts, how it's built, plain AI-assisted workflow statement |
-| `/404` | — | "Open circuit": broken trace drawing, link back to Index. The one EE joke on the site |
+| `/` | yes | Headline (EN/ES/FR), links, measurable DRAM micrograph, three featured projects |
+| `/work` | yes | All work as rows, with category links |
+| `/work/[category]` | Work | Same rows, one category. Static route per taxonomy entry that has published work |
+| `/work/[slug]` | Work | Case study (template §5). Built only when the project's MDX has a body |
+| `/resources` | yes | Free tools Cayl made. Pick one, read about it, try one question |
+| `/about` | yes | Facts now; headshot, 150–250 word bio and the listening chart when they exist |
+| `/resume` | draft | Not built in production until the content and `public/resume.pdf` exist (`draft` in `src/config/nav.ts`) |
+| `/colophon` | footer link | Stack, fonts, AI-assistance statement |
+| `/404` | off the ring | Broken circuit the visitor repairs (§6) |
 | `/log` | later | Dated lab-log entries. Route is generated only once the first entry exists |
 
-Contact (email, GitHub, LinkedIn) lives in every sheet's footer and on About. No phone number, no address. `mailto:` only, no form.
+Contact (email, GitHub, LinkedIn) lives in every sheet's footer. No phone number, no address. `mailto:` only, no form.
+Not on the site until Cayl says so: cyberdeck, 3D print farm.
 
 ## 3. Content model (`src/content.config.ts`)
 ```ts
@@ -57,46 +59,49 @@ const log = defineCollection({
 
 export const collections = { projects, log };
 ```
+- Resources (`src/content/resources/<slug>.yaml`): `title, summary, runsOn, tag, order, links { appStore, web, download,
+  source }, sample { question, options, answer, why }, draft`. A published entry must have at least one link.
+  Setting `links.appStore` changes the entry's label to "App Store" and puts "Get it on the App Store" first.
+  No "coming soon" label before then.
+- Listening chart (`src/data/listening.json`): `{ updated, hours: number[24] }`, average songs per hour of day over
+  30 days. An average on purpose: a live feed would show strangers when Cayl is home. Absent in production until real.
+- Copy that belongs to no single project lives in `src/config/copy.ts`. Current wording is interim; Cayl rewrites it.
 - Taxonomy (`src/config/taxonomy.ts`): `{ engineering: 'Engineering', software: 'Software', ventures: 'Ventures' }`.
-  Adding a category = one line; filters, routes, and BOM pick it up.
-- Nav (`src/config/nav.ts`): ordered list of `{ key, label, href }`. Sheet number = index + 1; DWG = `CB-00n`.
-  Case studies get DWG `CB-002-A`, `-B`, ... in featured/order sequence.
-- Initial projects (placeholders until Cayl writes them): 3D print farm (ventures, active), bench MCU builds
-  (engineering, active), Junto Press (software, shipped), ministry website (software, shipped),
-  web design service (ventures, active), app projects (software, active).
+  Adding a category = one line; category links and routes pick it up.
+- Nav (`src/config/nav.ts`): ordered list of `{ key, label, href, place, draft }`. DWG = `CB-00n` by order.
+  Case studies get DWG `CB-002-A`, `-B`, ... in order.
+- A project without an MDX body still appears as a row and links straight to its live site or source.
 - Eagle Scout project and leadership go on `/resume`, not in `/work`, unless written up as a full case study.
 
 ## 4. Design system
+### Principles (2026-12-28 redesign)
+- The first version had more drafting furniture than content. Now each page has one quiet title block, in the footer.
+- Three line weights: `--ink` for what matters, `--line` for structure, `--hair` for separators. No frame, zone marks,
+  header strip or background grid.
+- Drafting devices appear where they carry information: a dimension line gives the real field width of the micrograph.
+
 ### Tokens (Tailwind v4 `@theme` + CSS custom properties)
 | Token | Dark (default, drafting film) | Light (vellum) | Use |
 |---|---|---|---|
-| `--paper` | `#0F1A26` | `#E9ECE8` | Sheet ground |
-| `--ink` | `#D9E3EC` | `#14181C` | Text, frame, linework |
-| `--pm` | `#8899A8` | `#535B61` | Secondary text, labels |
-| `--rule` | `#34475A` | `#9AA3A6` | Hairlines, table rules |
-| `--grid` | `#162536` | `#DCE1DD` | 5 mm grid |
-| `--grid2` | `#1E3247` | `#C9D0CC` | 25 mm grid |
-| `--acc` | `#FF7A66` | `#C2271B` | Redlines only |
+| `--paper` | `#0F1A26` | `#EEF0ED` | Ground |
+| `--lift` | `#152433` | `#F8F9F7` | Panels |
+| `--ink` | `#E3EBF2` | `#14181C` | Text, main linework |
+| `--pm` | `#93A4B3` | `#505A61` | Secondary text |
+| `--line` | `#3A4E62` | `#99A3A6` | Structure, control borders |
+| `--hair` | `#223446` | `#CDD3CF` | Separators |
+| `--acc` | `#FF7A66` | `#B8241A` | Index mark, active state, measurements, live current, redlines |
 - Theme: dark unless the visitor picks light (stored in `localStorage`, applied by a tiny inline head script before paint).
   Verify every pair meets WCAG AA in both themes.
 
 ### Type
-- Display: IBM Plex Sans Condensed 600. Body: IBM Plex Sans 400/500. Labels and data: IBM Plex Mono 400/500.
-- Scale (px): 11 label · 13 data · 15 small body · 17 body · 22 h3 · 32 h2 · clamp(28, 4.4cqi, 56) h1.
-- Labels: uppercase, letter-spacing 0.08–0.1em. Body measure ≤68ch. `text-wrap: balance` on headings.
-
-### Sheet anatomy (every page, one `SheetLayout.astro`)
-1. Zone row 1–6 top and bottom, zone column A–D left and right (hidden under 640 px).
-2. Frame: 1.5 px ink border; grid background (5 mm / 25 mm).
-3. Header strip: Drawn by · Project · Sheet `n OF N` · Date (page's last git commit date).
-4. Body.
-5. Footer: signed line (Cayl's signature SVG + date) and contact links, title block (Title, DWG, Date, Rev = short
-   commit hash, Scale 1:1, Sheet).
+- Display: IBM Plex Sans Condensed 500. Body: IBM Plex Sans 400/500. Mono (IBM Plex Mono 400) for measured values only.
+- Body 17 px, h1 up to 84 px. Sentence case; no tracked capitals. Body measure ≤68ch. `text-wrap: balance` on headings.
+- Never name a class after a Tailwind utility (`ring`, `border`, `container`): the utility's styles are added to it.
 
 ### Components
-`SheetLayout`, `HeaderStrip`, `TitleBlock`, `SignedLine`, `DialNav`, `ViewToggle` (Drawing/BOM), `BomTable`,
-`DetailCard`, `Redline` (revision-triangle note), `DimensionLine`, `Figure` (numbered, captioned SVG/image),
-`DecisionList`, `RevisionTable`, `CrosshairReadout`.
+`SheetLayout`, `IndexRing`, `SiteFooter`, `ThemeToggle`, `PageHead`, `LanguageLine`, `Micrograph`, `WorkRows`,
+`CategoryLinks`, `ResourceBrowser`, `Facts`, `ListeningChart`, `JumperBench`, `Redline` (revision-triangle note).
+Interactive ones are custom elements, so they start again by themselves after a client-side navigation.
 
 ## 5. Case-study template (`/work/[slug]`)
 1. Back link to Work · Detail letter · category · title · one-line summary.
@@ -106,29 +111,31 @@ export const collections = { projects, log };
    4 Outcome (measured numbers only) · 5 Redlines ("what I'd change", in red) · 6 Revisions (table from frontmatter + git).
 4. Screenshots and photos as numbered figures with captions.
 
-## 6. Navigation and motion
-### Dial nav (rotary selector switch)
-- Desktop: 30 px rail on the left edge with detent ticks and the current sheet name. Hover/focus opens a half-dial.
-  Labels fixed on the faceplate at 32° detents; the knob pointer follows the pointer angle and snaps to the nearest
-  detent with a critically damped spring (k≈420, c=2√k; settles <250 ms, no overshoot). Click navigates.
-- Phone (<640 px): bar at the bottom; tap opens an upward half-dial; drag and release to select.
-- Keyboard: Tab to rail, Enter/arrow opens, arrows step, Enter selects, Escape closes.
-- Underlying markup is `<nav><ul><li><a>`; the dial is a progressive enhancement (`client:idle` island).
-- Persists across navigations with `<ClientRouter />` and `transition:persist`.
-- No glow, blur, sound, or elastic bounce.
+## 6. Navigation, motion and personal touches
+### Index ring
+- A large ring, mostly off-screen, with one detent per page. Turning it brings a page under a fixed red index mark.
+  Desktop: left edge, 200 px rail. Phone (<800 px): bottom bar.
+- Turn it by click, drag, flick or scroll wheel. Keyboard: Tab and arrows turn it, Enter opens the page.
+- While dragging, movement is slow near a detent and quick between them; phones that support it vibrate at each detent.
+- At rest it shows reading progress, creeping toward the next page as the current one scrolls.
+- Pages off the ring (404, colophon) leave it between detents.
+- Geometry is CSS (`sin()`/`cos()`) driven by one custom property, `--pos`. A ~20-line critically damped spring moves it.
+- Underlying markup is `<nav><ul><li><a>`; without JS it is a plain row of links. Persists with `transition:persist`.
 
-### Motion inventory
-| Effect | Where | Implementation |
-|---|---|---|
-| Plotter draw-in | Frame lines, dimension line, figures, signature on sheet load (once per session) | CSS `scaleX/Y` + SVG `stroke-dashoffset` with `pathLength=1` |
-| Sheet change | Page navigation | View Transitions (slide 24–32 px + fade) |
-| Drawing ↔ BOM morph | Index, Work | Shared `view-transition-name` per project |
-| BOM sort / filter | Work | View transitions reorder rows |
-| CAD crosshair + mm readout | Desktop, fine pointer | Small script, `pointermove`, rAF-throttled |
-| Figure highlights | Case studies | CSS scroll-driven `animation-timeline: view()` |
-- No animation library. The dial's spring is a ~20-line critically damped integrator in `DialNav.astro`; everything
-  else is CSS. Add a library only if a specific case-study sequence needs one and it fits the JS budget.
-- `prefers-reduced-motion: reduce` disables all of the above except instant state changes.
+### Sheet change
+- View Transitions. The page moves the way the ring turns: vertically on desktop, sideways on a phone.
+
+### Micrograph
+- Real 1,000× backscatter image, field width 207.2 µm, so every measurement is a real distance. Click two points, drag a
+  line, or move either end (arrow keys work; Shift for fine steps). A loupe follows the mouse.
+
+### 404: broken circuit
+- 5 V, 330 Ω, LED, milliammeter, and a loose lead simulated as a wire that swings, pulls taut and can be thrown.
+- It snaps in at 36 units and lets go at 64, so a seated plug resists. Upper pad: 9.1 mA and the LED lights.
+  Lower pad skips the LED: 15.2 mA. "Plug it in" does the same by keyboard, and the link home always works.
+
+### Limits
+- No animation library, glow, blur or sound. `prefers-reduced-motion: reduce` removes animation and keeps every function.
 
 ## 7. SEO, sharing, analytics
 - `@astrojs/sitemap`, `robots.txt`, canonical URLs on the custom domain.
@@ -164,6 +171,7 @@ export const collections = { projects, log };
 | Phase | Scope | Done when |
 |---|---|---|
 | 1 Scaffold (Astro 7.3) | Astro + Tailwind v4 + MDX, tokens, `SheetLayout`, header strip, title block, dial nav, empty pages, theme toggle, Vercel project, domain | Live domain serves the empty sheets over HTTPS; `astro check` clean |
-| 2 Content | Index, Work (filters + BOM), About, case-study template, 3 case studies from existing projects | Cayl has written all copy on those pages; real photos in place |
-| 3 Polish | Resume (HTML + PDF), Colophon, 404, OG images, sitemap, JSON-LD, analytics, responsive and accessibility QA | Lighthouse targets met on mobile; keyboard-only and screen-reader pass |
-| 4 Launch | URL on LinkedIn, GitHub profile README, resume header, email signature | Links live |
+| 2 Redesign | Quiet sheet, index ring, DRAM home page, Resources, circuit 404, language line | Cayl signs off the look on the preview |
+| 3 Content | Cayl writes headline, project copy, bio; headshot; DRAM case study; resume | No interim wording left in `src/config/copy.ts` |
+| 4 Polish | OG images, JSON-LD, analytics, responsive and accessibility QA | Lighthouse targets met on mobile; keyboard-only and screen-reader pass |
+| 5 Launch | URL on LinkedIn, GitHub profile README, resume header, email signature | Links live |

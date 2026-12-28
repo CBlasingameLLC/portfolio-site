@@ -1,0 +1,13 @@
+# When the App Store listing is live, add its address under links as `appStore:`. The label and button follow from it.
+title: "Burn Card: Poker Trainer"
+summary: A ten-chapter Texas Hold’em course, open exercises, and a table that grades every play.
+runsOn: Any browser, phone or computer
+tag: Browser
+order: 4
+links:
+  web: https://poker-trainer-lemon-nine.vercel.app
+sample:
+  question: The pot is $90 including the bet. Calling costs $30. What equity breaks even?
+  options: ["20%", "25%", "33%"]
+  answer: 1
+  why: 30 / (90 + 30) = 25%.

@@ -1,0 +1,40 @@
+---
+import { categories, type Category } from '../config/taxonomy';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  current?: Category;
+}
+const { projects, current } = Astro.props;
+const used = (Object.keys(categories) as Category[]).filter((c) => projects.some((p) => p.data.category === c));
+---
+
+<nav aria-label="Work categories">
+  <a href="/work/" aria-current={current ? undefined : 'page'}>All</a>
+  {used.map((c) => <a href={`/work/${c}/`} aria-current={c === current ? 'page' : undefined}>{categories[c]}</a>)}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: clamp(28px, 4vw, 52px) 0 20px;
+  }
+  a {
+    padding: 8px 0;
+    color: var(--pm);
+    text-decoration: none;
+  }
+  a:hover,
+  a[aria-current] {
+    color: var(--ink);
+  }
+  a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+</style>

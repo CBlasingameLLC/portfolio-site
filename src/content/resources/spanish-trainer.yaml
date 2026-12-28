@@ -1,0 +1,12 @@
+# Draft until it has a public link. Add `web`, `download` or `appStore` below, then remove `draft`.
+title: Spanish trainer
+summary: Spanish practice.
+runsOn: "[platforms]"
+tag: Draft
+order: 2
+draft: true
+sample:
+  question: "“¿Me trae la cuenta, por favor?” You are asking for…"
+  options: [the menu, the bill, a table]
+  answer: 1
+  why: La cuenta is the bill.

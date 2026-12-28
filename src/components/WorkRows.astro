@@ -1,0 +1,91 @@
+---
+import { projectHref, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  /** Heading level of the titles: 2 directly under the page title, 3 inside a section. */
+  level?: 2 | 3;
+}
+const { projects, level = 2 } = Astro.props;
+const Title = `h${level}` as 'h2' | 'h3';
+---
+
+<ul class="rows">
+  {
+    projects.map((p) => {
+      const href = projectHref(p);
+      return (
+        <li>
+          <Title class="title">{href ? <a href={href}>{p.data.title}</a> : p.data.title}</Title>
+          <p>{p.data.summary}</p>
+          <span class="mono dim">{(p.data.ended ?? p.data.started).getUTCFullYear()}</span>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--hair);
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 4em;
+    gap: 8px clamp(20px, 4vw, 64px);
+    align-items: baseline;
+    padding: 26px 0;
+    border-top: 1px solid var(--hair);
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 100%;
+    height: 1px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  li:hover::before,
+  li:focus-within::before {
+    transform: scaleX(1);
+  }
+  .title {
+    margin: 0;
+    font-size: clamp(23px, 2.1vw, 30px);
+    line-height: 1.12;
+  }
+  /* The whole row is the target. */
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  p {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--pm);
+  }
+  span {
+    text-align: right;
+  }
+  @media (max-width: 799px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    p {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

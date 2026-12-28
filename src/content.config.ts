@@ -39,4 +39,33 @@ const log = defineCollection({
   }),
 });
 
-export const collections = { projects, log };
+// Free tools listed on /resources. One file per tool; the filename is the anchor.
+const resources = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/resources' }),
+  schema: z
+    .object({
+      title: z.string(),
+      summary: z.string().max(220),
+      runsOn: z.string(),
+      /** Short label beside the title. Replaced by "App Store" once `links.appStore` is set. */
+      tag: z.string(),
+      order: z.number().default(100),
+      links: z
+        .object({
+          appStore: z.url().optional(),
+          web: z.url().optional(),
+          download: z.url().optional(),
+          source: z.url().optional(),
+        })
+        .default({}),
+      /** One question a visitor can answer on the page. `answer` is the index of the right option. */
+      sample: z
+        .object({ question: z.string(), options: z.array(z.string()).min(2), answer: z.number().int(), why: z.string() })
+        .refine((s) => s.answer >= 0 && s.answer < s.options.length, 'answer must be an index into options')
+        .optional(),
+      draft: z.boolean().default(false),
+    })
+    .refine((r) => r.draft || Object.values(r.links).some(Boolean), 'A published resource needs at least one link'),
+});
+
+export const collections = { projects, resources, log };

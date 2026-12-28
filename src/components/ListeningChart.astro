@@ -1,0 +1,74 @@
+---
+// Strip chart of what the Raspberry Pi music server plays, averaged by hour of day over the last 30 days.
+// Averages, not a live feed: a live feed would show strangers when Cayl is home. Reads src/data/listening.json
+// ({ updated, hours: number[24] }). Without that file production shows nothing; `astro dev` shows labelled sample data.
+interface Listening {
+  updated: string;
+  hours: number[];
+}
+const files = import.meta.glob<Listening>('../data/listening*.json', { import: 'default', eager: true });
+const real = files['../data/listening.json'];
+const data = real ?? (import.meta.env.DEV ? files['../data/listening.sample.json'] : undefined);
+if (real && real.hours.length !== 24) throw new Error('src/data/listening.json: `hours` needs 24 values');
+
+const W = 960;
+const H = 200;
+const base = H - 36;
+const x = (i: number) => 24 + (i * (W - 48)) / 23;
+const top = Math.max(1, ...(data?.hours ?? [1]));
+const y = (v: number) => base - 6 - (v / top) * (base - 28);
+const peak = data ? data.hours.indexOf(top) : 0;
+const line = data?.hours.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
+---
+
+{
+  data && (
+    <section class="strip">
+      <h2>What the Pi is playing</h2>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Songs played per hour of day. The busiest hour is ${peak}:00.`}>
+        <path class="g" d={`${data.hours.map((_, i) => `M${x(i).toFixed(1)} 0V${base}`).join('')}M0 ${base}H${W}`} />
+        <path class="pen" d={`M${line}`} />
+        <circle cx={x(peak)} cy={y(top)} r="5" />
+        {[0, 6, 12, 18].map((h) => (
+          <text x={x(h)} y={H - 11} text-anchor={h ? 'middle' : 'start'}>{`${h}:00`}</text>
+        ))}
+      </svg>
+      <p class="dim">
+        Songs per hour of day, last 30 days. {real ? `Updated ${data.updated}.` : 'Sample data.'}
+      </p>
+    </section>
+  )
+}
+
+<style>
+  h2 {
+    margin: 0 0 18px;
+    font-size: 28px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--lift);
+  }
+  .g {
+    stroke: var(--hair);
+  }
+  .pen {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  circle {
+    fill: var(--acc);
+  }
+  text {
+    fill: var(--pm);
+    font-size: 15px;
+  }
+  p {
+    margin: 10px 0 0;
+    font-size: 15px;
+  }
+</style>

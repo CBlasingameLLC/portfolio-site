@@ -1,0 +1,12 @@
+title: Engineering Trainer
+summary: Finds the EE topics that have slipped since you passed the class and traces each one back to its prerequisite. Includes a circuit lab with its own solver.
+runsOn: Desktop, built from source
+tag: Source
+order: 1
+links:
+  source: https://github.com/CBlasingameLLC/engineering-trainer
+sample:
+  question: 12 V across R1 = 2 kΩ in series with R2 = 1 kΩ. What is the voltage across R2?
+  options: ["4 V", "6 V", "8 V"]
+  answer: 0
+  why: 12 × 1 / (2 + 1) = 4 V.

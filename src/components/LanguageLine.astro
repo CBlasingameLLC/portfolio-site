@@ -1,0 +1,65 @@
+---
+// The headline in the languages Cayl speaks or is learning. English is the page language; the others swap in place.
+import { headline } from '../config/copy';
+---
+
+<language-line>
+  <div class="langs js-only" role="group" aria-label="Headline language">
+    {
+      headline.map((h, i) => (
+        <button type="button" lang={h.lang} data-text={h.text} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {h.label}
+        </button>
+      ))
+    }
+  </div>
+  <h1>{headline[0].text}</h1>
+</language-line>
+
+<style>
+  language-line {
+    display: block;
+  }
+  .langs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 20px -10px;
+  }
+  button {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 15px;
+    color: var(--pm);
+  }
+  button:hover {
+    color: var(--ink);
+  }
+  button[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(36px, 3.9vw, 60px);
+  }
+</style>
+
+<script>
+  class LanguageLine extends HTMLElement {
+    connectedCallback() {
+      const h1 = this.querySelector('h1')!;
+      const buttons = [...this.querySelectorAll('button')];
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          h1.textContent = b.dataset.text!;
+          h1.lang = b.lang;
+          buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        })
+      );
+    }
+  }
+  if (!customElements.get('language-line')) customElements.define('language-line', LanguageLine);
+</script>

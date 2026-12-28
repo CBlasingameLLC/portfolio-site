@@ -1,13 +1,27 @@
 ---
 import SheetLayout from '../layouts/SheetLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { sheetOf, sheetCount } from '../config/nav';
+import Facts from '../components/Facts.astro';
+import ListeningChart from '../components/ListeningChart.astro';
+import { facts } from '../config/copy';
+import { dwgOf } from '../config/nav';
 
-const { number, dwg } = sheetOf('about');
+// Cayl's headshot (4:5) and bio go here. Until they exist, only `astro dev` shows that they are missing.
+const dev = import.meta.env.DEV;
 ---
 
-<SheetLayout title="About" sheet={`${number} OF ${sheetCount}`} dwg={dwg} source="src/pages/about.astro">
-  <PageHead kicker={`Sheet ${number}`} title="About">
-    <p class="note">[Phase 2: headshot, a 150 to 250 word bio in your own words, Eagle Scout, and the facts table.]</p>
-  </PageHead>
+<SheetLayout title="About" dwg={dwgOf('about')} source="src/pages/about.astro">
+  <PageHead title="About">{dev && <p>[Headshot and a 150 to 250 word bio in your own words.]</p>}</PageHead>
+  <div class="stack">
+    <Facts rows={facts} />
+    <ListeningChart />
+  </div>
 </SheetLayout>
+
+<style>
+  .stack {
+    display: grid;
+    gap: clamp(56px, 8vw, 110px);
+    margin-top: clamp(36px, 5vw, 64px);
+  }
+</style>

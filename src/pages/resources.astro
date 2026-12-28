@@ -1,0 +1,15 @@
+---
+import SheetLayout from '../layouts/SheetLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import ResourceBrowser from '../components/ResourceBrowser.astro';
+import { resourcesIntro } from '../config/copy';
+import { dwgOf } from '../config/nav';
+import { publishedResources } from '../lib/resources';
+
+const resources = await publishedResources();
+---
+
+<SheetLayout title="Resources" description={resourcesIntro} dwg={dwgOf('resources')} source="src/pages/resources.astro">
+  <PageHead title="Resources"><p>{resourcesIntro}</p></PageHead>
+  <ResourceBrowser resources={resources} />
+</SheetLayout>

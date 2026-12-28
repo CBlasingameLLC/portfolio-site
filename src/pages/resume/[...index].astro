@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import SheetLayout from '../../layouts/SheetLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { dwgOf, isPublished } from '../../config/nav';
+
+// A rest route so that it can produce no page at all while `resume` is a draft in src/config/nav.ts.
+export const getStaticPaths = (() =>
+  isPublished('resume') ? [{ params: { index: undefined } }] : []) satisfies GetStaticPaths;
+---
+
+<SheetLayout title="Resume" dwg={dwgOf('resume')} source="src/pages/resume/[...index].astro">
+  <PageHead title="Resume"><p>[Experience, leadership, education, coursework, certifications, and the PDF download.]</p></PageHead>
+</SheetLayout>
