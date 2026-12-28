@@ -1,16 +1,41 @@
 ---
 import SheetLayout from '../../layouts/SheetLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import CategoryLinks from '../../components/CategoryLinks.astro';
 import WorkRows from '../../components/WorkRows.astro';
 import { dwgOf } from '../../config/nav';
+import { CATEGORY_KEYS, categories } from '../../config/taxonomy';
 import { publishedProjects } from '../../lib/projects';
 
 const projects = await publishedProjects();
+const groups = CATEGORY_KEYS.map((c) => ({ key: c, items: projects.filter((p) => p.data.category === c) })).filter((g) => g.items.length);
 ---
 
 <SheetLayout title="Work" dwg={dwgOf('work')} source="src/pages/work/index.astro">
   <PageHead title="Work" />
-  <CategoryLinks projects={projects} />
-  <WorkRows projects={projects} />
+  {
+    groups.map((g) => (
+      <section>
+        <h2><a href={`/work/${g.key}/`}>{categories[g.key]}</a></h2>
+        <WorkRows projects={g.items} level={3} />
+      </section>
+    ))
+  }
 </SheetLayout>
+
+<style>
+  section {
+    margin-top: clamp(44px, 5.5vw, 80px);
+  }
+  h2 {
+    margin: 0 0 16px;
+    font: 400 17px/1.4 var(--font-sans);
+    letter-spacing: 0;
+    color: var(--pm);
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    color: var(--ink);
+  }
+</style>

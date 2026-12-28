@@ -3,7 +3,7 @@ export const site = {
   name: 'Cayl Blasingame',
   url: 'https://caylblasingame.tech',
   description:
-    'Electrical engineering student at Texas State University. Semiconductor lab work, software, and free learning tools.',
+    'Electrical engineering student at Texas State University, focused on micro and nano electronics. Open to work and internships.',
   school: 'Texas State University',
   contact: {
     email: 'caylblasingame@outlook.com',

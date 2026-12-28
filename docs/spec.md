@@ -11,13 +11,13 @@ Owner: Cayl Blasingame · Started 2026-10-03 · Redesigned 2026-12-28 · Referen
 ## 2. Sitemap
 | Route | On the ring | Content |
 |---|---|---|
-| `/` | yes | Headline (EN/ES/FR), links, measurable DRAM micrograph, three featured projects |
-| `/work` | yes | All work as rows, with category links |
+| `/` | yes | Headline and lead (EN/ES/FR), links, DRAM microscope, three featured projects, websites in one line |
+| `/work` | yes | All work as rows, grouped: Engineering, Software, then Websites last |
 | `/work/[category]` | Work | Same rows, one category. Static route per taxonomy entry that has published work |
 | `/work/[slug]` | Work | Case study (template §5). Built only when the project's MDX has a body |
 | `/resources` | yes | Free tools Cayl made. Pick one, read about it, try one question |
-| `/about` | yes | Facts now; headshot, 150–250 word bio and the listening chart when they exist |
-| `/resume` | draft | Not built in production until the content and `public/resume.pdf` exist (`draft` in `src/config/nav.ts`) |
+| `/about` | yes | Facts now; headshot, 150–250 word bio and the chess control chart when they exist |
+| `/resume` | draft | From `src/config/resume.ts`. Not built in production until its brackets are gone (`draft` in `src/config/nav.ts`) |
 | `/colophon` | footer link | Stack, fonts, AI-assistance statement |
 | `/404` | off the ring | Broken circuit the visitor repairs (§6) |
 | `/log` | later | Dated lab-log entries. Route is generated only once the first entry exists |
@@ -36,7 +36,7 @@ const projects = defineCollection({
   schema: ({ image }) => z.object({
     title: z.string(),
     summary: z.string().max(140),
-    category: z.enum(CATEGORY_KEYS),          // engineering | software | ventures
+    category: z.enum(CATEGORY_KEYS),          // engineering | software | web
     status: z.enum(['shipped', 'active']),    // nothing else renders, by design
     role: z.string(),
     stack: z.array(z.string()),
@@ -63,11 +63,19 @@ export const collections = { projects, log };
   source }, sample { question, options, answer, why }, draft`. A published entry must have at least one link.
   Setting `links.appStore` changes the entry's label to "App Store" and puts "Get it on the App Store" first.
   No "coming soon" label before then.
-- Listening chart (`src/data/listening.json`): `{ updated, hours: number[24] }`, average songs per hour of day over
-  30 days. An average on purpose: a live feed would show strangers when Cayl is home. Absent in production until real.
+- **Drafts and sample data** (`src/config/stage.ts`) show in `astro dev`, on Vercel previews and with `SHOW_DRAFTS=1`:
+  the Resume page, `<Draft>` notes, draft resources, and charts whose real data file is missing. Never in production.
+  Draft *projects* show in `astro dev` only.
+- DRAM fields (`src/data/dram.ts`): image, magnification, field width, first measurement, caption. A new row adds a
+  detent to the magnification ring. Images are 1536 × 1024 with the instrument bar cropped off.
+- Chess (`src/data/chess.json`): written by `pnpm chess <username>` from Chess.com's public API. Weekly closing rating
+  and game count only; no username, opponents or games are stored. The chart needs 12 weeks.
+- Pi bench (`src/data/pi.json`): printed by `scripts/pi-bench.sh <music folder>`, run on the Pi. Read-only; prints no
+  host names, addresses or song names. Replaced the listening chart, which could have shown when Cayl is home.
 - Copy that belongs to no single project lives in `src/config/copy.ts`. Current wording is interim; Cayl rewrites it.
-- Taxonomy (`src/config/taxonomy.ts`): `{ engineering: 'Engineering', software: 'Software', ventures: 'Ventures' }`.
-  Adding a category = one line; category links and routes pick it up.
+- Taxonomy (`src/config/taxonomy.ts`): `{ engineering, software, web }`, in display order. Websites always come last.
+  Adding a category = one line; groups, links and routes pick it up.
+- A project with `resource: <id>` and no body links to that entry on Resources instead of repeating it.
 - Nav (`src/config/nav.ts`): ordered list of `{ key, label, href, place, draft }`. DWG = `CB-00n` by order.
   Case studies get DWG `CB-002-A`, `-B`, ... in order.
 - A project without an MDX body still appears as a row and links straight to its live site or source.
@@ -99,8 +107,9 @@ export const collections = { projects, log };
 - Never name a class after a Tailwind utility (`ring`, `border`, `container`): the utility's styles are added to it.
 
 ### Components
-`SheetLayout`, `IndexRing`, `SiteFooter`, `ThemeToggle`, `PageHead`, `LanguageLine`, `Micrograph`, `WorkRows`,
-`CategoryLinks`, `ResourceBrowser`, `Facts`, `ListeningChart`, `JumperBench`, `Redline` (revision-triangle note).
+`SheetLayout`, `IndexRing`, `SiteFooter`, `ThemeToggle`, `PageHead`, `Draft`, `LanguageLine`, `Microscope`, `LineGauge`,
+`ElementMap`, `WorkRows`, `CategoryLinks`, `ResourceBrowser`, `Facts`, `ControlChart`, `LinkBudget`, `JumperBench`,
+`Redline` (revision-triangle note). Both rings share the spring and detent feel in `src/scripts/spring.ts`.
 Interactive ones are custom elements, so they start again by themselves after a client-side navigation.
 
 ## 5. Case-study template (`/work/[slug]`)
@@ -125,9 +134,35 @@ Interactive ones are custom elements, so they start again by themselves after a 
 ### Sheet change
 - View Transitions. The page moves the way the ring turns: vertically on desktop, sideways on a phone.
 
-### Micrograph
-- Real 1,000× backscatter image, field width 207.2 µm, so every measurement is a real distance. Click two points, drag a
-  line, or move either end (arrow keys work; Shift for fine steps). A loupe follows the mouse.
+### Microscope
+- Five backscatter fields, 1,000× to 35,000×, on a magnification ring. The ring is a logarithmic scale like a slide
+  rule's. Between two fields both are drawn at the same µm per pixel, so the inset shows their true relative size.
+- Fields are different sites on the die, and the project page says so. 6,500×, 25,000× and 120,000× exist but have no image here yet.
+- Every measurement is a real distance: click two points, drag a line, or move either end (arrow keys; Shift for fine
+  steps). A loupe follows the mouse. The first line at 5,000× and at 35,000× both show the array pitch.
+- The other fields load when someone first reaches for the ring.
+
+### Line-width challenge
+- Three unmarked squares of the 20,000× frame, turned 23.5° so each line stands upright. The visitor sets two jaws; the
+  value stays hidden until the reading is taken, then it is compared with the instrument's reading on the same line.
+- Round one gives the average difference. From round two it also gives repeatability (pooled 1σ), as a gauge study does.
+- Half-maximum edges on the three squares give 866, 1,010 and 863 nm; the instrument read 860.2, 1,011 and 887.5 nm.
+
+### Element maps
+- EDS phase, W, P and Be maps laid over the 1,000× image at −16.2, +10.8 µm, found by matching the tungsten phase to the
+  bright metal (r = 0.77). Radio buttons and CSS only.
+
+### Control chart
+- Individuals and moving-range chart: limits are mean ± 2.66 × the average moving range of the first 10 weeks. A point is
+  flagged beyond a limit or as the eighth in a row on one side. Ratings drift by nature, so a flag means "the level has moved".
+
+### Drafting grid
+- G, or the drawing number in the footer, shows 5 mm squares, heavier every 25 mm. The Colophon can switch the letter off
+  (WCAG 2.1.4). This is the only place a grid appears.
+
+### Paper
+- Every page prints black on white without navigation. Resume prints as one US Letter sheet with border, zone marks and
+  title block; that is the one place those belong.
 
 ### 404: broken circuit
 - 5 V, 330 Ω, LED, milliammeter, and a loose lead simulated as a wire that swings, pulls taut and can be thrown.
@@ -172,6 +207,7 @@ Interactive ones are custom elements, so they start again by themselves after a 
 |---|---|---|
 | 1 Scaffold (Astro 7.3) | Astro + Tailwind v4 + MDX, tokens, `SheetLayout`, header strip, title block, dial nav, empty pages, theme toggle, Vercel project, domain | Live domain serves the empty sheets over HTTPS; `astro check` clean |
 | 2 Redesign | Quiet sheet, index ring, DRAM home page, Resources, circuit 404, language line | Cayl signs off the look on the preview |
-| 3 Content | Cayl writes headline, project copy, bio; headshot; DRAM case study; resume | No interim wording left in `src/config/copy.ts` |
+| 2b Features | Magnification ring, line-width challenge, element maps, control chart, Pi link budget, resume sheet, grid | Cayl signs off function on the preview |
+| 3 Content | Final links, real chess and Pi data; Cayl writes headline, project copy, bio; headshot; DRAM case study; resume | No interim wording left in `src/config/copy.ts` |
 | 4 Polish | OG images, JSON-LD, analytics, responsive and accessibility QA | Lighthouse targets met on mobile; keyboard-only and screen-reader pass |
 | 5 Launch | URL on LinkedIn, GitHub profile README, resume header, email signature | Links live |

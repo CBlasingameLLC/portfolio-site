@@ -85,8 +85,28 @@
 }
 
 /* Controls that only work with JS stay out of the no-JS page. */
-html:not(.js) .js-only {
+html:not(.js) .js-only,
+html.js .no-js {
   display: none !important;
+}
+
+/* Drafting grid: press G, or the drawing number in the footer. 5 mm squares, heavier every 25 mm. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25mm),
+    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 25mm),
+    repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px 5mm),
+    repeating-linear-gradient(to bottom, var(--hair) 0 1px, transparent 1px 5mm);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:root[data-grid] body::before {
+  clip-path: inset(0);
 }
 
 @layer components {
@@ -169,6 +189,42 @@ html:not(.js) .js-only {
   from {
     transform: translate(var(--sheet-x), var(--sheet-y));
     opacity: 0;
+  }
+}
+
+/* Paper: black on white, content only. */
+@media print {
+  :root,
+  :root[data-theme] {
+    --paper: #fff;
+    --lift: #fff;
+    --ink: #000;
+    --pm: #333;
+    --line: #777;
+    --hair: #bbb;
+    --acc: #b8241a;
+    --rail: 0px;
+    --gutter: 0px;
+    color-scheme: light;
+  }
+  body {
+    padding: 0 !important;
+    font-size: 10.5pt;
+  }
+  body::before,
+  .index-ring,
+  .skip,
+  .site-head button,
+  .site-foot .next,
+  .js-only {
+    display: none !important;
+  }
+  .site-main {
+    padding-top: 0 !important;
+  }
+  /* The resume prints as its own sheet, with its own title block. */
+  body:has(.sheet) :is(.site-head, .site-foot) {
+    display: none;
   }
 }
 

@@ -16,11 +16,23 @@ const facts: [string, string][] = [
 
 <SheetLayout title="Colophon" dwg={dwgOf('colophon')} source="src/pages/colophon.astro" next={{ label: 'Index', href: '/' }} offRing>
   <PageHead title="Colophon"><p><a href="https://github.com/CBlasingameLLC/portfolio-site">Source on GitHub</a></p></PageHead>
-  <div class="stack"><Facts rows={facts} /></div>
+  <div class="stack">
+    <Facts rows={facts} />
+    <p class="js-only">
+      Press G for the 5 mm drafting grid. Shortcut: <button type="button" data-gkey>On. Turn off</button>
+    </p>
+  </div>
 </SheetLayout>
 
 <style>
   .stack {
     margin-top: clamp(36px, 5vw, 64px);
+  }
+  button {
+    min-height: 44px;
+    padding: 0 4px;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
   }
 </style>

@@ -1,0 +1,29 @@
+---
+// Unfinished content: visible in dev and on previews, absent from production builds.
+import { showDrafts } from '../config/stage';
+---
+
+{
+  showDrafts && (
+    <aside class="draft">
+      <strong>Draft</strong>
+      <slot />
+    </aside>
+  )
+}
+
+<style>
+  .draft {
+    max-width: 68ch;
+    padding: 4px 0 4px 18px;
+    border-left: 2px solid var(--line);
+    color: var(--pm);
+  }
+  strong {
+    font: 500 15px/1.4 var(--font-sans);
+    color: var(--ink);
+  }
+  .draft :global(p) {
+    margin: 0;
+  }
+</style>

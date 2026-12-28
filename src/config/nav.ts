@@ -1,11 +1,13 @@
-// Page order drives the index ring, sheet numbers and DWG numbers.
+import { showDrafts } from './stage';
+
+// Page order drives the index ring and the DWG numbers.
 export interface NavPage {
   key: string;
   label: string;
   href: string;
   /** `ring` pages are detents on the index ring; `footer` pages are linked from the footer only. */
   place: 'ring' | 'footer';
-  /** Draft pages exist in `astro dev` only: no detent, no route and no sitemap entry in production. */
+  /** Draft pages show in dev and on previews only: no detent, no route and no sitemap entry in production. */
   draft?: boolean;
 }
 
@@ -19,7 +21,7 @@ const all: NavPage[] = [
   { key: 'colophon', label: 'Colophon', href: '/colophon/', place: 'footer' },
 ];
 
-export const pages = all.filter((p) => import.meta.env.DEV || !p.draft);
+export const pages = all.filter((p) => showDrafts || !p.draft);
 export const ring = pages.filter((p) => p.place === 'ring');
 export const isPublished = (key: string) => pages.some((p) => p.key === key);
 

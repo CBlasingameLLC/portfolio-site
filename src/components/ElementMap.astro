@@ -1,0 +1,126 @@
+---
+// EDS maps laid over the 1,000× backscatter image. The offset was found by matching the tungsten phase to the bright
+// metal in the image (correlation 0.77). Plain radio buttons and CSS: works without JavaScript.
+import { Image } from 'astro:assets';
+import bse from '../content/projects/dram-die/die-1000x.jpg';
+import phases from '../content/projects/dram-die/eds-phases.webp';
+import tungsten from '../content/projects/dram-die/eds-tungsten.webp';
+import phosphorus from '../content/projects/dram-die/eds-phosphorus.webp';
+import beryllium from '../content/projects/dram-die/eds-beryllium.webp';
+
+const FRAME = { w: 207.2, h: 138.13 }; // µm
+const EDS = { x: -16.2, y: 10.8, w: 138.1, h: 92.07 }; // µm, relative to the frame
+const box = [
+  `left:${((EDS.x / FRAME.w) * 100).toFixed(2)}%`,
+  `top:${((EDS.y / FRAME.h) * 100).toFixed(2)}%`,
+  `width:${((EDS.w / FRAME.w) * 100).toFixed(2)}%`,
+  `height:${((EDS.h / FRAME.h) * 100).toFixed(2)}%`,
+].join(';');
+
+const maps = [
+  { id: 'phases', label: 'Phases', src: phases, text: 'Violet: exposed silicon. Red: tungsten metal. Yellow-green: oxide.', alt: 'Phase map: violet silicon at left, red tungsten lines at right, yellow-green oxide between them' },
+  { id: 'w', label: 'Tungsten', src: tungsten, text: 'W-L map, 0 to 95 wt.%. Tungsten stays in the metal lines.', alt: 'Tungsten map, bright only on the metal lines' },
+  { id: 'p', label: 'Phosphorus', src: phosphorus, text: 'P-K map, 0 to 4 wt.%. Phosphorus follows the oxide.', alt: 'Phosphorus map, brightest over the oxide' },
+  { id: 'be', label: 'Beryllium', src: beryllium, text: 'Be-K map. An artifact: 942 net counts, yet reported as 36.8 at.%. Left out of the results.', alt: 'Beryllium map, tracking bare silicon' },
+];
+---
+
+<div class="maps">
+  <fieldset>
+    <legend class="sr">Layer over the image</legend>
+    <label><input type="radio" name="layer" value="none" checked /><span>Backscatter</span></label>
+    {maps.map((m) => <label><input type="radio" name="layer" value={m.id} /><span>{m.label}</span></label>)}
+  </fieldset>
+  <div class="stage">
+    <Image src={bse} alt="Backscatter image of the die at 1,000 times, the base for the element maps" widths={[640, 960, 1536]} sizes="(min-width: 1480px) 1330px, 92vw" format="webp" quality={72} loading="lazy" />
+    {maps.map((m) => <div class="map" data-map={m.id} style={box}><Image src={m.src} alt={m.alt} widths={[640, m.src.width]} sizes="62vw" format="webp" quality={82} loading="lazy" /></div>)}
+  </div>
+  <p class="dim" data-text="none">Backscatter only. Brighter means heavier atoms.</p>
+  {maps.map((m) => <p class="dim" data-text={m.id}>{m.text}</p>)}
+</div>
+
+<style>
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 0 0 12px -10px;
+    padding: 0;
+    border: 0;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: block;
+    padding: 9px 10px;
+    color: var(--pm);
+  }
+  label:hover span,
+  input:checked + span {
+    color: var(--ink);
+  }
+  input:checked + span {
+    text-decoration: underline;
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  input:focus-visible + span {
+    outline: 2px solid var(--acc);
+    outline-offset: -2px;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 1536 / 1024;
+    overflow: hidden;
+    background: #1c1c1c;
+  }
+  .stage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The image steps back so that a map and its printed legend can be read. */
+  .stage > :global(img) {
+    transition: filter 0.3s;
+  }
+  .maps:not(:has(input[value='none']:checked)) .stage > :global(img) {
+    filter: brightness(0.42);
+  }
+  .map {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.3s;
+    outline: 1px solid #e3ebf2;
+    mix-blend-mode: screen;
+  }
+  .map[data-map='phases'] {
+    mix-blend-mode: normal;
+  }
+  p {
+    display: none;
+    margin: 10px 0 0;
+    font-size: 15px;
+  }
+  .maps:has(input[value='phases']:checked) [data-map='phases'],
+  .maps:has(input[value='w']:checked) [data-map='w'],
+  .maps:has(input[value='p']:checked) [data-map='p'],
+  .maps:has(input[value='be']:checked) [data-map='be'] {
+    opacity: 1;
+  }
+  .maps:has(input[value='none']:checked) [data-text='none'],
+  .maps:has(input[value='phases']:checked) [data-text='phases'],
+  .maps:has(input[value='w']:checked) [data-text='w'],
+  .maps:has(input[value='p']:checked) [data-text='p'],
+  .maps:has(input[value='be']:checked) [data-text='be'] {
+    display: block;
+  }
+</style>

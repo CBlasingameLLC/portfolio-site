@@ -1,6 +1,7 @@
 ---
 // Next-sheet link, contact links and a one-line title block.
 import { site } from '../config/site';
+import { availability } from '../config/copy';
 import { pages, ring } from '../config/nav';
 import { lastModified, shortRev } from '../lib/git';
 
@@ -30,6 +31,7 @@ const signature = Object.values(
       </a>
     )
   }
+  {availability && <p class="open">{availability}</p>}
   <div class="cols">
     <ul aria-label="Contact">
       <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
@@ -39,7 +41,13 @@ const signature = Object.values(
     </ul>
     {signature && <div class="sig"><Fragment set:html={signature} /></div>}
     <dl aria-label="Title block">
-      <div><dt>Drawing</dt><dd>{dwg}</dd></div>
+      <div>
+        <dt>Drawing</dt>
+        <dd>
+          <button class="js-only" type="button" data-grid title="Drafting grid" aria-label={`${dwg}, show the drafting grid`}>{dwg}</button>
+          <span class="no-js">{dwg}</span>
+        </dd>
+      </div>
       <div><dt>Rev</dt><dd>{shortRev()}</dd></div>
       <div><dt>Updated</dt><dd><time datetime={date}>{date}</time></dd></div>
     </dl>
@@ -108,6 +116,24 @@ const signature = Object.values(
   dd {
     margin: 0;
     font: 13px/1.85 var(--font-mono);
+  }
+  dd button {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+  dd button:hover {
+    color: var(--ink);
+  }
+  .open {
+    margin: 0;
+    padding: 22px 0 14px;
+    border-top: 1px solid var(--hair);
+    font: 500 23px/1.2 var(--font-display);
+  }
+  .open + .cols {
+    border-top: 0;
+    padding-top: 0;
   }
   .sig :global(svg) {
     display: block;

@@ -1,0 +1,169 @@
+---
+// What the Raspberry Pi can carry: how many phones each stage of the music server could feed at once, per audio
+// format, and which stage runs out first. Data: src/data/pi.json, printed by scripts/pi-bench.sh on the Pi itself.
+// Without it production shows nothing; dev and previews show labelled sample data.
+import { showDrafts } from '../config/stage';
+
+interface Bench {
+  updated: string;
+  model: string;
+  memoryGB: number;
+  driveMBs: number | null;
+  link: string;
+  linkMbps: number | null;
+  /** Seconds of music converted to MP3 per second, two songs at once. */
+  convertX: number | null;
+  songs: number;
+  libraryGB: number;
+  idleC: number | null;
+  loadC: number | null;
+}
+const files = import.meta.glob<Bench>('../data/pi*.json', { import: 'default', eager: true });
+const real = files['../data/pi.json'];
+const d = real ?? (showDrafts ? files['../data/pi.sample.json'] : undefined);
+
+// kbps read from the drive and kbps sent to the phone. Lossless formats at their full PCM rate; FLAC files are smaller.
+const formats = [
+  { name: 'MP3 320', read: 320, send: 320 },
+  { name: 'CD quality', read: 1411, send: 1411 },
+  { name: 'Hi-res 24/96', read: 4608, send: 4608 },
+  { name: 'Converted to MP3 128', read: 1411, send: 128, convert: true },
+];
+const TOP = 10000; // right end of the logarithmic scale
+const table = d
+  ? formats.map((f) => {
+      const n = [
+        d.driveMBs && (d.driveMBs * 8000) / f.read,
+        f.convert && d.convertX ? d.convertX : null,
+        d.linkMbps && (d.linkMbps * 1000) / f.send,
+      ].map((v) => (v ? Math.floor(v) : null));
+      const min = Math.min(...n.filter((v): v is number => v !== null));
+      return n.map((v) => ({
+        text: v === null ? 'not used' : v.toLocaleString('en-US'),
+        size: v === null ? 0 : Math.min(1, Math.max(0.02, Math.log10(v) / Math.log10(TOP))),
+        least: v === min,
+      }));
+    })
+  : [];
+const stages = d ? [`Drive, ${d.driveMBs ?? '?'} MB/s`, `Converter, ${d.convertX ?? '?'}× real time`, `${d.link}, ${d.linkMbps?.toLocaleString('en-US') ?? '?'} Mb/s`] : [];
+const START = 1;
+---
+
+{
+  d && (
+    <link-budget data-table={JSON.stringify(table)}>
+      <h2>What the Pi can carry</h2>
+      <div class="formats js-only" role="group" aria-label="Audio format">
+        {formats.map((f, i) => (
+          <button type="button" aria-pressed={i === START ? 'true' : 'false'}>{f.name}</button>
+        ))}
+      </div>
+      <p class="no-js">CD quality</p>
+      <div aria-live="polite">
+        {stages.map((s, i) => (
+          <div class="stage" data-least={table[START][i].least ? '' : undefined}>
+            <span>{s}</span>
+            <b class="mono">{table[START][i].text}</b>
+            <i style={`--size:${table[START][i].size.toFixed(4)}`} />
+          </div>
+        ))}
+      </div>
+      <div class="axis mono dim" aria-hidden="true"><span>1 phone</span><span>10</span><span>100</span><span>1,000</span><span>10,000</span></div>
+      <p class="dim">
+        Phones each stage could feed at once. The red stage runs out first. {`${d.model}, ${d.memoryGB} GB. `}
+        {d.songs.toLocaleString('en-US')} songs, {d.libraryGB} GB. {d.idleC && d.loadC && `${d.idleC} °C idle, ${d.loadC} °C converting. `}
+        {real ? `Measured ${d.updated}.` : 'Sample data.'}
+      </p>
+    </link-budget>
+  )
+}
+
+<style>
+  link-budget {
+    display: block;
+  }
+  h2 {
+    margin: 0 0 14px;
+  }
+  .formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 0 0 18px -10px;
+  }
+  .formats button {
+    min-height: 44px;
+    padding: 8px 10px;
+    color: var(--pm);
+  }
+  .formats button:hover,
+  .formats button[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  .formats button[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 20px;
+    align-items: baseline;
+    padding: 14px 0;
+  }
+  .stage b {
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .stage i {
+    grid-column: 1 / -1;
+    height: 12px;
+    background: var(--lift);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .stage i::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform: scaleX(var(--size));
+    transform-origin: 0 0;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .stage[data-least] i::before {
+    background: var(--acc);
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+  }
+  p {
+    max-width: 78ch;
+    margin: 14px 0 0;
+    font-size: 15px;
+  }
+</style>
+
+<script>
+  class LinkBudget extends HTMLElement {
+    connectedCallback() {
+      const table: { text: string; size: number; least: boolean }[][] = JSON.parse(this.dataset.table!);
+      const buttons = [...this.querySelectorAll('button')], stages = [...this.querySelectorAll<HTMLElement>('.stage')];
+      buttons.forEach((b, i) =>
+        b.addEventListener('click', () => {
+          buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          stages.forEach((s, j) => {
+            const c = table[i][j];
+            s.querySelector('b')!.textContent = c.text;
+            s.querySelector('i')!.style.setProperty('--size', String(c.size));
+            s.toggleAttribute('data-least', c.least);
+          });
+        })
+      );
+    }
+  }
+  if (!customElements.get('link-budget')) customElements.define('link-budget', LinkBudget);
+</script>

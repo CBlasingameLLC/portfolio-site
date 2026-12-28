@@ -1,14 +1,246 @@
 ---
+// On screen a normal page; printed, one US Letter drawing sheet with a border, zone marks and a title block.
 import type { GetStaticPaths } from 'astro';
+import { existsSync } from 'node:fs';
 import SheetLayout from '../../layouts/SheetLayout.astro';
 import PageHead from '../../components/PageHead.astro';
+import { availability } from '../../config/copy';
 import { dwgOf, isPublished } from '../../config/nav';
+import { resume } from '../../config/resume';
+import { site } from '../../config/site';
+import { lastModified, shortRev } from '../../lib/git';
 
 // A rest route so that it can produce no page at all while `resume` is a draft in src/config/nav.ts.
 export const getStaticPaths = (() =>
   isPublished('resume') ? [{ params: { index: undefined } }] : []) satisfies GetStaticPaths;
+
+const source = 'src/config/resume.ts';
+const pdf = existsSync('public/resume.pdf');
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+const unfinished = JSON.stringify(resume).includes('[');
+const { email, github, linkedin } = site.contact;
 ---
 
-<SheetLayout title="Resume" dwg={dwgOf('resume')} source="src/pages/resume/[...index].astro">
-  <PageHead title="Resume"><p>[Experience, leadership, education, coursework, certifications, and the PDF download.]</p></PageHead>
+<SheetLayout title="Resume" dwg={dwgOf('resume')} source={source}>
+  <div class="sheet">
+    <PageHead title="Resume">
+      {unfinished && <p class="screen">Draft. Brackets are still to be filled in.</p>}
+    </PageHead>
+    <p class="screen acts">
+      {pdf && <a class="btn" href="/resume.pdf">Download PDF</a>}
+      <button class="btn js-only" type="button" data-print>Print as a drawing sheet</button>
+    </p>
+    <header class="paper id">
+      <strong>{site.name}</strong>
+      <span>{email}</span><span>{bare(site.url)}</span><span>{bare(linkedin)}</span><span>{bare(github)}</span>
+    </header>
+    {
+      resume.map((s) => (
+        <section>
+          <h2>{s.title}</h2>
+          <div>
+            {s.entries.map((e) => (
+              <article>
+                <h3>{e.what}</h3>
+                {e.when && <span class="when">{e.when}</span>}
+                {e.where && <p>{e.where}</p>}
+                {e.points && <ul>{e.points.map((p) => <li>{p}</li>)}</ul>}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+    <dl class="paper block">
+      <div class="wide"><dt>Title</dt><dd>Resume, {site.name}</dd></div>
+      <div><dt>Drawing</dt><dd>{dwgOf('resume')}</dd></div>
+      <div><dt>Rev</dt><dd>{shortRev()}</dd></div>
+      <div><dt>Date</dt><dd>{lastModified(source)}</dd></div>
+      <div class="wide"><dt>Status</dt><dd>{availability ?? 'Issued'}</dd></div>
+      <div><dt>Size</dt><dd>A</dd></div>
+      <div><dt>Scale</dt><dd>None</dd></div>
+      <div><dt>Sheet</dt><dd>1 of 1</dd></div>
+    </dl>
+    <div class="paper zones" aria-hidden="true">
+      {['1', '2', '3', '4'].map((z, i) => <><i class="t" style={`--n:${i + 1}`}>{z}</i><i class="b" style={`--n:${i + 1}`}>{z}</i></>)}
+      {['A', 'B', 'C', 'D', 'E'].map((z, i) => <><i class="l" style={`--n:${i + 1}`}>{z}</i><i class="r" style={`--n:${i + 1}`}>{z}</i></>)}
+    </div>
+  </div>
 </SheetLayout>
+
+<script>
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-print]')) print();
+  });
+</script>
+
+<style>
+  .paper {
+    display: none;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 28px 0 0;
+  }
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 12px clamp(20px, 4vw, 64px);
+    margin-top: clamp(32px, 4vw, 56px);
+    padding-top: 22px;
+    border-top: 1px solid var(--hair);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(24px, 2.2vw, 32px);
+  }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 24px;
+  }
+  article + article {
+    margin-top: 24px;
+  }
+  h3 {
+    margin: 0;
+    font: 500 19px/1.4 var(--font-sans);
+    letter-spacing: 0;
+  }
+  .when,
+  article p {
+    color: var(--pm);
+  }
+  article p,
+  ul {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  ul {
+    max-width: 72ch;
+    padding-left: 18px;
+    list-style: square;
+  }
+  li::marker {
+    color: var(--line);
+  }
+  @media (max-width: 799px) {
+    section,
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    @page {
+      size: letter;
+      margin: 0;
+    }
+    .screen,
+    .sheet :global(.phead) {
+      display: none;
+    }
+    .sheet {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      width: 8.5in;
+      height: 10.95in;
+      overflow: hidden;
+      padding: 0.62in 0.7in 1.42in;
+      font-size: 9.6pt;
+      line-height: 1.4;
+    }
+    /* Border line, drawn inside the zone margin. */
+    .sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0.42in;
+      border: 1.4pt solid #000;
+    }
+    .id {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 16px;
+      align-items: baseline;
+      font-size: 8.6pt;
+    }
+    .id strong {
+      width: 100%;
+      font: 500 27pt/1.15 var(--font-display);
+      letter-spacing: -0.01em;
+    }
+    section {
+      grid-template-columns: 1.12in minmax(0, 1fr);
+      gap: 0 0.2in;
+      margin-top: 0.13in;
+      padding-top: 0.09in;
+      border-top: 0.5pt solid #000;
+      break-inside: avoid;
+    }
+    h2 {
+      font-size: 12.5pt;
+    }
+    h3 {
+      font-size: 10pt;
+      text-wrap: wrap;
+    }
+    ul {
+      max-width: none;
+    }
+    article {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    article + article {
+      margin-top: 0.07in;
+    }
+    .block {
+      position: absolute;
+      right: 0.42in;
+      bottom: 0.42in;
+      display: grid;
+      grid-template-columns: 2.3in repeat(3, 0.92in);
+      margin: 0;
+      border: 1.4pt solid #000;
+      font-size: 8.6pt;
+    }
+    .block div {
+      padding: 0.035in 0.07in 0.045in;
+      border: 0.5pt solid #000;
+      margin: -0.25pt;
+    }
+    .block dt {
+      font-size: 6pt;
+      line-height: 1.3;
+    }
+    .block dd {
+      margin: 0;
+      font-weight: 500;
+    }
+    .zones {
+      display: block;
+    }
+    .zones i {
+      position: absolute;
+      font: 6.5pt/1 var(--font-mono);
+      color: #000;
+    }
+    .zones .t,
+    .zones .b {
+      left: calc(0.42in + 7.66in * (var(--n) - 0.5) / 4);
+      transform: translateX(-50%);
+    }
+    .zones .l,
+    .zones .r {
+      top: calc(0.42in + 10.14in * (var(--n) - 0.5) / 5);
+      transform: translateY(-50%);
+    }
+    .zones .t { top: 0.27in; }
+    .zones .b { bottom: 0.27in; }
+    .zones .l { left: 0.27in; }
+    .zones .r { right: 0.27in; }
+  }
+</style>

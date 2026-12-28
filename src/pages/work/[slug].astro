@@ -61,11 +61,31 @@ const { live, source } = d.links;
     border-collapse: collapse;
     min-width: min(100%, 460px);
   }
+  .body :global(* + table) {
+    margin-top: 28px;
+  }
+  .body :global(h2 + table) {
+    margin-top: 0;
+  }
+  .body :global(table + .draft) {
+    margin-top: 48px;
+  }
   .body :global(:is(th, td)) {
     padding: 11px 40px 11px 0;
+    vertical-align: top;
     border-bottom: 1px solid var(--hair);
     text-align: left;
     font-weight: 400;
+  }
+  @media (max-width: 799px) {
+    .body :global(table) {
+      width: 100%;
+      font-size: 15px;
+    }
+    .body :global(:is(th, td)) {
+      padding-right: 14px;
+      overflow-wrap: anywhere;
+    }
   }
   .body :global(th),
   .body :global(td:first-child) {

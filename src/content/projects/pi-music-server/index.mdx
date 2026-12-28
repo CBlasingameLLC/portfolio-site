@@ -11,3 +11,25 @@ order: 2
 links:
   source: https://github.com/CBlasingameLLC/custom-music-application
 ---
+
+import Draft from '../../../components/Draft.astro';
+import LinkBudget from '../../../components/LinkBudget.astro';
+
+<LinkBudget />
+
+## Signal path
+
+| Stage | What it does |
+|---|---|
+| Storage | External drive on the Pi. A drive that is not mounted is never read as an empty library |
+| Server | Python and FastAPI, started by systemd |
+| Formats | MP3, FLAC, M4A, Ogg, Opus, WAV |
+| Conversion | ffmpeg to MP3, 32 to 320 kbps, two songs at once |
+| Away from home | Private network through Tailscale. No open port |
+| Players | Web app on phone or Mac, or any Subsonic app |
+
+<Draft>
+
+[Decisions: why a Pi and not a cloud service, why your own player, what broke first. Say where the code was AI-assisted.]
+
+</Draft>

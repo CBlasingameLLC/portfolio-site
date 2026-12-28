@@ -1,12 +1,14 @@
 ---
 import SheetLayout from '../layouts/SheetLayout.astro';
 import LanguageLine from '../components/LanguageLine.astro';
-import Micrograph from '../components/Micrograph.astro';
+import Microscope from '../components/Microscope.astro';
 import WorkRows from '../components/WorkRows.astro';
 import { dwgOf, isPublished } from '../config/nav';
-import { publishedProjects } from '../lib/projects';
+import { projectHref, publishedProjects } from '../lib/projects';
 
-const featured = (await publishedProjects()).filter((p) => p.data.featured).slice(0, 3);
+const projects = await publishedProjects();
+const featured = projects.filter((p) => p.data.featured && p.data.category !== 'web').slice(0, 3);
+const websites = projects.filter((p) => p.data.category === 'web');
 ---
 
 <SheetLayout title="Index" dwg={dwgOf('index')} source="src/pages/index.astro">
@@ -20,13 +22,19 @@ const featured = (await publishedProjects()).filter((p) => p.data.featured).slic
         <a href="#contact">Contact</a>
       </p>
     </div>
-    <Micrograph />
+    <Microscope />
   </section>
   {
     featured.length > 0 && (
       <section class="recent">
         <h2>Recent work</h2>
         <WorkRows projects={featured} level={3} />
+        {websites.length > 0 && (
+          <p class="sites">
+            <span class="dim">Websites</span>
+            {websites.map((p) => <a href={projectHref(p)}>{p.data.title}</a>)}
+          </p>
+        )}
       </section>
     )
   }
@@ -55,6 +63,15 @@ const featured = (await publishedProjects()).filter((p) => p.data.featured).slic
   .recent h2 {
     margin: 0 0 28px;
     font-size: clamp(28px, 3vw, 42px);
+  }
+  .sites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 18px 0 0;
+  }
+  .sites :is(a, span) {
+    padding: 6px 0;
   }
   @media (max-width: 1099px) {
     .hero {

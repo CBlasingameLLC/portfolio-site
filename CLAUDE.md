@@ -11,7 +11,8 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
 ## Design direction: quiet drawing sheet, dark-first
 - Drafting-film dark by default, vellum light by toggle. Tokens and principles live in `docs/spec.md` §4.
 - One title block per page, in the footer. No frame, zone marks, header strip or background grid.
-- Navigation is the index ring (spec §6). The home picture is Cayl's own DRAM micrograph, and it can be measured.
+- Navigation is the index ring (spec §6). The home picture is Cayl's own DRAM die, at five magnifications, and it can be measured.
+- Websites are always listed after engineering and software work.
 - Red (`--acc`) marks the index, active state, measurements, live current and redlines. Never decoration.
 - Fonts: IBM Plex Sans Condensed (display), IBM Plex Sans (body), IBM Plex Mono (measured values). Self-hosted.
 - Reference prototype: https://claude.ai/artifact/NbRzXeM63KsU8USzcMiHKC
@@ -42,6 +43,7 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
   - `src/config/taxonomy.ts`: work categories, which drive category links and `/work/[category]` routes.
   - `src/config/copy.ts`: headline and other copy that belongs to no single project.
 - New project = new folder `src/content/projects/<slug>/index.mdx` with co-located images. No other edits needed.
+- Unfinished things go behind `showDrafts` (`src/config/stage.ts`): visible in dev and on previews, never in production.
 - New resource = new file `src/content/resources/<slug>.yaml`. Add `links.appStore` once an app is live there.
 - Each page's "Updated" date and case-study revision rows come from git (`git log -1 --format=%cs -- <file>`) at build time.
 - Budgets: ≤60 KB JS gzipped initial per page, ≤100 KB total. Lighthouse mobile: Performance ≥90,
@@ -50,6 +52,7 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
   progressive enhancement over a plain `<nav><ul><a>`.
 
 ## Commands
+- `pnpm chess <username>` refreshes `src/data/chess.json`; `scripts/pi-bench.sh` (run on the Pi) prints `src/data/pi.json`.
 - `pnpm dev` / `pnpm build` / `pnpm preview`
 - `pnpm astro check` must pass before every commit.
 

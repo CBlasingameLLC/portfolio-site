@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORY_KEYS } from './config/taxonomy';
@@ -17,7 +17,10 @@ const projects = defineCollection({
       started: z.coerce.date(),
       ended: z.coerce.date().optional(),
       featured: z.boolean().default(false),
+      /** Position inside its category. */
       order: z.number().default(100),
+      /** Id of the entry on Resources this project is also listed as. */
+      resource: reference('resources').optional(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
       links: z

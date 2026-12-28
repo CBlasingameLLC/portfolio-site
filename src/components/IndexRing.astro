@@ -183,9 +183,9 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
 
 <script>
   import { navigate } from 'astro:transitions/client';
+  import { notch, spring } from '../scripts/spring';
 
   const ARC = 92;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 799px)');
   const el = document.querySelector<HTMLElement>('[data-ring]');
   if (el) setup(el);
@@ -204,43 +204,19 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
     // A 404 can live under any path, so the page itself says when it is off the ring.
     const here = () => (document.querySelector('main[data-off-ring]') ? -1 : indexOf(location.pathname));
     let page = here();
-    let pos = Number(ring.style.getPropertyValue('--pos')) || 0;
-    let vel = 0, target = pos, frame = 0, last = 0, near = -1;
+    let near = -1;
     let drag: { id: number; from: number; start: number; moved: number; v: number; at: number; t: number } | null = null;
 
-    function draw() {
+    const turn = spring(Number(ring.style.getPropertyValue('--pos')) || 0, draw);
+    const turnTo = turn.to;
+
+    function draw(pos: number) {
       ring.style.setProperty('--pos', pos.toFixed(4));
       const n = Math.abs(pos - Math.round(pos)) < 0.35 ? Math.round(pos) : -1;
       if (n === near) return;
       near = n;
       links.forEach((a, i) => a.toggleAttribute('data-near', i === n));
       if (drag && n >= 0) navigator.vibrate?.(4); // a detent passing under the mark
-    }
-
-    // Critically damped spring: settles without overshoot.
-    function step(t: number) {
-      const dt = Math.min(0.03, (t - last) / 1000);
-      last = t;
-      const k = drag ? 900 : 190;
-      vel += (-k * (pos - target) - 2 * Math.sqrt(k) * vel) * dt;
-      pos += vel * dt;
-      if (!drag && Math.abs(pos - target) < 0.0004 && Math.abs(vel) < 0.002) {
-        pos = target;
-        vel = 0;
-        frame = 0;
-      } else frame = requestAnimationFrame(step);
-      draw();
-    }
-    function turnTo(v: number) {
-      target = v;
-      if (reduced.matches) {
-        pos = v;
-        vel = 0;
-        draw();
-      } else if (!frame) {
-        last = performance.now();
-        frame = requestAnimationFrame(step);
-      }
     }
 
     // At rest the ring also shows reading progress: it creeps toward the next detent as the page scrolls.
@@ -252,15 +228,9 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
     }
 
     const along = (e: PointerEvent) => (narrow.matches ? e.clientX : e.clientY);
-    // Detent feel: movement is slow near a page and quick between pages.
-    const notch = (v: number) => {
-      const n = Math.round(v), d = v - n;
-      return n + Math.sign(d) * Math.pow(Math.abs(d) * 2, 1.7) / 2;
-    };
-
     ring.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      drag = { id: e.pointerId, from: along(e), start: pos, moved: 0, v: 0, at: along(e), t: e.timeStamp };
+      drag = { id: e.pointerId, from: along(e), start: turn.pos, moved: 0, v: 0, at: along(e), t: e.timeStamp };
     });
     addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -272,6 +242,7 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
       if (drag.moved < 6) return;
       if (!ring.hasAttribute('data-drag')) {
         ring.setAttribute('data-drag', '');
+        turn.held = true;
         ring.setPointerCapture(e.pointerId);
       }
       turnTo(notch(clamp(drag.start - (x - drag.from) / ARC, -0.4, N - 0.6)));
@@ -280,6 +251,7 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag;
       drag = null;
+      turn.held = false;
       ring.removeAttribute('data-drag');
       if (d.moved < 6 || e.type === 'pointercancel') return turnTo(rest());
       // A flick carries on by its speed; then the ring settles in the nearest detent and opens that page.
@@ -342,6 +314,6 @@ for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
       links.forEach((a, i) => (i === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
       turnTo(rest());
     });
-    draw();
+    draw(turn.pos);
   }
 </script>

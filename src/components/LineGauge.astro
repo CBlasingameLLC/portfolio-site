@@ -1,0 +1,298 @@
+---
+// Line-width challenge. The visitor sets two jaws on the edges of three unmarked tungsten lines and is compared with
+// the instrument. Repeat rounds give a small gauge study: difference from the reference, then repeatability.
+import { Image } from 'astro:assets';
+import { sites, SITE_NM } from '../data/dram';
+
+// Dot plot, in nm
+const LO = 700;
+const HI = 1160;
+const PW = 460;
+const x = (nm: number) => ((nm - LO) / (HI - LO)) * PW;
+const y = (i: number) => 26 + i * 44;
+---
+
+<line-gauge class="js-only" data-nm={SITE_NM} data-refs={sites.map((s) => s.nm).join()} data-lo={LO} data-hi={HI}>
+  <div class="stage">
+    {
+      sites.map((s, i) => (
+        <Image src={s.src} alt={`Unmarked tungsten line ${i + 1} of 3, standing upright between dark gaps`} width={480} height={480} format="webp" quality={82} loading="lazy" data-on={i === 0 ? '' : undefined} />
+      ))
+    }
+    <i class="veil l"></i><i class="veil r"></i>
+    <button class="jaw" type="button" data-jaw="0" aria-label="Left jaw. Arrow keys move it."></button>
+    <button class="jaw" type="button" data-jaw="1" aria-label="Right jaw. Arrow keys move it."></button>
+  </div>
+  <div class="panel">
+    <p class="say" aria-live="polite">Line 1 of 3. Drag each jaw to an edge of the bright line, then take the reading.</p>
+    <p class="go"><button class="btn take" type="button">Take reading</button></p>
+    <svg viewBox={`0 0 ${PW} 176`} role="img" aria-label="Your readings beside the instrument's, by line">
+      {sites.map((_, i) => <path class="lane" d={`M0 ${y(i)}H${PW}`} />)}
+      {[800, 900, 1000, 1100].map((v) => (
+        <>
+          <path class="lane" d={`M${x(v)} ${y(2) + 18}v6`} />
+          <text x={x(v)} y="172" text-anchor="middle">{v === 1100 ? '1100 nm' : v}</text>
+        </>
+      ))}
+      <g class="marks"></g>
+    </svg>
+    <p class="key dim"><i class="ref"></i> Instrument <i class="you"></i> You</p>
+  </div>
+</line-gauge>
+
+<style>
+  line-gauge {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #1c1c1c;
+    touch-action: pan-y;
+  }
+  .stage :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.25s;
+    user-select: none;
+    pointer-events: none;
+  }
+  .stage :global(img[data-on]) {
+    opacity: 1;
+  }
+  .veil {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #0f1a26;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .l {
+    left: 0;
+    width: calc(var(--l) * 100%);
+  }
+  .r {
+    right: 0;
+    width: calc((1 - var(--r)) * 100%);
+  }
+  .jaw {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    padding: 0;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  /* Each jaw is grabbed from outside the line, so a finger never covers the edge it is set to. */
+  .jaw[data-jaw='0'] {
+    left: calc(var(--l) * 100% - 46px);
+  }
+  .jaw[data-jaw='1'] {
+    left: calc(var(--r) * 100% - 2px);
+  }
+  .jaw::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ff7a66;
+  }
+  .jaw::after {
+    content: '';
+    position: absolute;
+    bottom: 22px;
+    width: 22px;
+    height: 44px;
+    background: #ff7a66;
+    transition: width 0.15s;
+  }
+  .jaw:hover::after,
+  .jaw:focus-visible::after {
+    width: 28px;
+  }
+  .jaw[data-jaw='0']::before,
+  .jaw[data-jaw='0']::after {
+    right: 0;
+  }
+  .jaw[data-jaw='1']::before,
+  .jaw[data-jaw='1']::after {
+    left: 0;
+  }
+  .say {
+    margin: 0;
+    min-height: 4.8em;
+    max-width: 46ch;
+  }
+  .go {
+    margin: 14px 0 26px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    overflow: visible;
+  }
+  .lane {
+    stroke: var(--line);
+  }
+  text {
+    fill: var(--pm);
+    font: 13px var(--font-mono);
+  }
+  .marks :global(.ref) {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .marks :global(.you) {
+    fill: none;
+    stroke: var(--acc);
+    stroke-width: 2;
+    animation: drop 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @keyframes drop {
+    from {
+      transform: translateY(-22px);
+      opacity: 0;
+    }
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 0;
+    font-size: 15px;
+  }
+  .key .ref {
+    width: 3px;
+    height: 16px;
+    background: var(--ink);
+  }
+  .key .you {
+    width: 11px;
+    height: 11px;
+    margin-left: 16px;
+    border: 2px solid var(--acc);
+    border-radius: 50%;
+  }
+  @media (max-width: 899px) {
+    line-gauge {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .say {
+      min-height: 0;
+    }
+  }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+
+  class LineGauge extends HTMLElement {
+    private ready = false;
+
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      const NM = Number(this.dataset.nm), refs = this.dataset.refs!.split(',').map(Number);
+      const LO = Number(this.dataset.lo), HI = Number(this.dataset.hi);
+      const stage = this.querySelector<HTMLElement>('.stage')!, say = this.querySelector('.say')!;
+      const take = this.querySelector<HTMLButtonElement>('.take')!, marks = this.querySelector('.marks')!;
+      const imgs = [...stage.querySelectorAll('img')], jaws = [...stage.querySelectorAll<HTMLButtonElement>('.jaw')];
+      const readings: number[][] = refs.map(() => []);
+      const pos = [0.1, 0.9]; // jaw positions, as a fraction of the picture
+      let line = 0, shown = false;
+
+      const set = (j: number, v: number) => {
+        pos[j] = j ? Math.max(pos[0] + 0.02, Math.min(0.98, v)) : Math.min(pos[1] - 0.02, Math.max(0.02, v));
+        stage.style.setProperty(j ? '--r' : '--l', pos[j].toFixed(4));
+      };
+      const open = () => {
+        // Start wide and uneven, so the last setting gives nothing away.
+        pos[0] = 0;
+        pos[1] = 1;
+        set(0, 0.06 + Math.random() * 0.08);
+        set(1, 0.94 - Math.random() * 0.08);
+        imgs.forEach((im, i) => im.toggleAttribute('data-on', i === line));
+      };
+      const add = (tag: string, attrs: Record<string, string | number>) => {
+        const el = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        marks.append(el);
+      };
+      const at = (nm: number) => ((Math.max(LO, Math.min(HI, nm)) - LO) / (HI - LO)) * 460;
+      const nm = (v: number) => `${Math.round(v)} nm`;
+      const signed = (v: number) => {
+        const n = Math.round(v);
+        return n ? `${n < 0 ? '−' : '+'}${Math.abs(n)} nm` : '0 nm';
+      };
+
+      jaws.forEach((jaw, j) => {
+        let grab: number | null = null;
+        const x = (e: PointerEvent) => (e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth;
+        jaw.addEventListener('pointerdown', (e) => {
+          grab = x(e) - pos[j];
+          jaw.setPointerCapture(e.pointerId);
+        });
+        jaw.addEventListener('pointermove', (e) => {
+          if (grab !== null) set(j, x(e) - grab);
+        });
+        const drop = () => (grab = null);
+        jaw.addEventListener('pointerup', drop);
+        jaw.addEventListener('pointercancel', drop);
+        jaw.addEventListener('keydown', (e) => {
+          const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          set(j, pos[j] + (d * (e.shiftKey ? 1 : 5)) / 480);
+        });
+      });
+
+      take.addEventListener('click', () => {
+        if (shown) {
+          shown = false;
+          line = (line + 1) % refs.length;
+          open();
+          take.textContent = 'Take reading';
+          say.textContent = `Line ${line + 1} of 3. Set both jaws again.`;
+          return;
+        }
+        const v = (pos[1] - pos[0]) * NM, y = 26 + line * 44;
+        if (!readings[line].length) add('path', { class: 'ref', d: `M${at(refs[line])} ${y - 12}v24` });
+        add('circle', { class: 'you', cx: at(v), cy: y, r: 6 });
+        readings[line].push(v);
+        navigator.vibrate?.(12);
+        shown = true;
+        const text = [`You read ${nm(v)}. The instrument read ${nm(refs[line])} on the same line: ${signed(v - refs[line])}.`];
+        if (line === refs.length - 1) text.push(this.summary(readings, refs, signed, nm));
+        say.textContent = text.join(' ');
+        take.textContent = line === refs.length - 1 ? 'Measure all three again' : 'Next line';
+      });
+      open();
+    }
+
+    private summary(readings: number[][], refs: number[], signed: (v: number) => string, nm: (v: number) => string) {
+      const all = readings.flatMap((r, i) => r.map((v) => v - refs[i]));
+      const bias = all.reduce((a, b) => a + b, 0) / all.length;
+      const df = all.length - refs.length;
+      if (df < refs.length) return `Average difference ${signed(bias)}. A second round shows how well you repeat yourself.`;
+      // Pooled within-line standard deviation: the operator's repeatability.
+      const ss = readings.reduce((sum, r) => {
+        const m = r.reduce((a, b) => a + b, 0) / r.length;
+        return sum + r.reduce((a, v) => a + (v - m) ** 2, 0);
+      }, 0);
+      return `Average difference ${signed(bias)}, repeatability ${nm(Math.sqrt(ss / df))} (1σ, ${all.length} readings). Line width itself varied by 60 nm across the instrument's five readings.`;
+    }
+  }
+  if (!customElements.get('line-gauge')) customElements.define('line-gauge', LineGauge);
+</script>
