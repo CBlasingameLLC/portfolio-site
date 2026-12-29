@@ -6,7 +6,7 @@ Full spec: `docs/spec.md`. Read it before starting any phase. This file holds th
 ## Positioning
 - Headline is interim (`src/config/copy.ts`); Cayl is rewriting it. Do not claim hardware builds the Work page does not show.
 - Primary audience: semiconductor fab, process, and test recruiters (Austin corridor). Frame work around process, measurement, yield.
-- Credibility: Texas State EE, Eagle Scout (Troop 333), high school salutatorian, full-ride scholarship.
+- Credibility: Texas State EE, Eagle Scout (Troop 333), high school salutatorian, full-ride scholarship at UT Tyler (not Texas State).
 
 ## Design direction: quiet drawing sheet, dark-first
 - Drafting-film dark by default, vellum light by toggle. Tokens and principles live in `docs/spec.md` §4.

@@ -1,5 +1,6 @@
-// Writes src/data/chess.json from Chess.com's public API: the rating at the end of each week, and how many games.
-// No username, opponent or game is stored. Usage: pnpm chess <username> [rapid|blitz|bullet] [output file]
+// Writes src/data/chess.json from Chess.com's public API: the rating after each rated game, latest run only.
+// A break of more than 90 days starts a new run. No username, opponent or result is stored.
+// Usage: pnpm chess <username> [rapid|blitz|bullet] [output file]
 import { writeFile } from 'node:fs/promises';
 
 const [user, kind = 'rapid', out = 'src/data/chess.json'] = process.argv.slice(2);
@@ -15,26 +16,27 @@ const get = async (url) => {
   return res.json();
 };
 
+const MOST = 40; // points on the chart
+const BREAK = 90 * 86400; // seconds
 const name = user.toLowerCase();
 const { archives } = await get(`https://api.chess.com/pub/player/${encodeURIComponent(name)}/games/archives`);
-const weeks = new Map();
-// One request at a time: the API asks for that.
-for (const url of archives.slice(-9)) {
+let run = [];
+// Newest month first, one request at a time: the API asks for that.
+for (const url of archives.reverse()) {
   const { games } = await get(url);
-  for (const g of games) {
-    if (g.time_class !== kind || !g.rated || g.rules !== 'chess') continue;
-    const me = g.white.username.toLowerCase() === name ? g.white : g.black;
-    const day = new Date(g.end_time * 1000);
-    day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7)); // back to Monday
-    const week = day.toISOString().slice(0, 10);
-    const w = weeks.get(week) ?? { week, rating: 0, games: 0, last: 0 };
-    w.games++;
-    if (g.end_time >= w.last) Object.assign(w, { rating: me.rating, last: g.end_time });
-    weeks.set(week, w);
-  }
+  const month = games
+    .filter((g) => g.time_class === kind && g.rated && g.rules === 'chess')
+    .map((g) => ({ end: g.end_time, rating: (g.white.username.toLowerCase() === name ? g.white : g.black).rating }))
+    .sort((a, b) => a.end - b.end);
+  run = [...month, ...run];
+  let cut = 0;
+  run.forEach((g, i) => i && g.end - run[i - 1].end > BREAK && (cut = i));
+  run = run.slice(cut);
+  if (cut || run.length >= MOST) break;
 }
-const list = [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week)).slice(-36);
-if (list.length < 12) console.warn(`Only ${list.length} weeks with rated ${kind} games: the chart needs 12.`);
-const data = { updated: new Date().toISOString().slice(0, 10), weeks: list.map(({ week, rating, games }) => ({ week, rating, games })) };
+run = run.slice(-MOST);
+if (run.length < 12) console.warn(`Only ${run.length} rated ${kind} games in the latest run: the chart needs 12.`);
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
+const data = { updated: day.format(new Date()), kind, games: run.map((g) => ({ date: day.format(g.end * 1000), rating: g.rating })) };
 await writeFile(out, `${JSON.stringify(data)}\n`);
-console.log(`${out}: ${list.length} weeks`);
+console.log(`${out}: ${run.length} games`);

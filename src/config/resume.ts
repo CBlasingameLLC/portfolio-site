@@ -16,7 +16,7 @@ export const resume: { title: string; entries: Entry[] }[] = [
         when: 'Fall 2026 to Spring 2028 (expected)',
         points: ['[Relevant coursework: four to six courses. GPA, if you want it listed.]'],
       },
-      { what: '[Major]', where: 'University of Texas at Tyler', when: '[Fall 2024] to Spring 2026', points: ['Full-ride scholarship. [Here, at Texas State, or both?]'] },
+      { what: '[Major]', where: 'University of Texas at Tyler', when: 'Fall 2024 to Spring 2026', points: ['Full-ride scholarship.'] },
     ],
   },
   {
@@ -25,23 +25,18 @@ export const resume: { title: string; entries: Entry[] }[] = [
       {
         what: 'Researcher for Dr. Yoichi Miyahara',
         where: 'Department of Physics, Texas State University',
-        when: '[start] to now',
-        points: ['[What you work on, and one measured result.]'],
-      },
-    ],
-  },
-  {
-    title: 'Projects',
-    entries: [
-      {
-        what: 'DRAM die fragment under SEM and EDS',
-        when: '2026',
+        when: 'Fall 2026 to now',
         points: [
           'Imaged a DRAM die fragment from 1,000× to 120,000× on a Thermo Scientific Axia ChemiSEM.',
           'Measured tungsten line width at 928 ± 60 nm (n = 5) and array pitch at 1.106 µm.',
           'Mapped composition by EDS and flagged a false beryllium reading as an artifact.',
         ],
       },
+    ],
+  },
+  {
+    title: 'Projects',
+    entries: [
       { what: 'Raspberry Pi music server', when: '2026', points: ['[One line with a measured number.]'] },
       { what: 'Engineering Trainer', when: '2026', points: ['[One line with a measured number.]'] },
     ],

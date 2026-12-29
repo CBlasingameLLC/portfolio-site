@@ -30,7 +30,7 @@ export const facts: [string, string][] = [
   ['Graduating', 'Spring 2028'],
   ['Now', 'Researcher for Dr. Miyahara at Texas State'],
   ['Looking for', 'Summer 2027 internship in semiconductors'],
-  ['Scholarship', 'Full ride'],
+  ['Before', 'University of Texas at Tyler, Fall 2024 to Spring 2026, on a full-ride scholarship'],
   ['Scouting', 'Eagle Scout, Troop 333'],
   ['High school', 'Salutatorian'],
 ];

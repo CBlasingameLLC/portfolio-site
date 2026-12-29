@@ -63,13 +63,14 @@ export const collections = { projects, log };
   source }, sample { question, options, answer, why }, draft`. A published entry must have at least one link.
   Setting `links.appStore` changes the entry's label to "App Store" and puts "Get it on the App Store" first.
   No "coming soon" label before then.
-- **Drafts and sample data** (`src/config/stage.ts`) show in `astro dev`, on Vercel previews and with `SHOW_DRAFTS=1`:
-  the Resume page, `<Draft>` notes, draft resources, and charts whose real data file is missing. Never in production.
+- **Drafts** (`src/config/stage.ts`) show in `astro dev`, on Vercel previews and with `SHOW_DRAFTS=1`:
+  the Resume page, `<Draft>` notes and draft resources. Never in production.
   Draft *projects* show in `astro dev` only.
 - DRAM fields (`src/data/dram.ts`): image, magnification, field width, first measurement, caption. A new row adds a
   detent to the magnification ring. Images are 1536 × 1024 with the instrument bar cropped off.
-- Chess (`src/data/chess.json`): written by `pnpm chess <username>` from Chess.com's public API. Weekly closing rating
-  and game count only; no username, opponents or games are stored. The chart needs 12 weeks.
+- Chess (`src/data/chess.json`): written by `pnpm chess <username>` from Chess.com's public API. Rating after each rated
+  game, latest run only (a break of over 90 days starts a new run); no username, opponents or results are stored. The
+  chart needs 12 games.
 - Pi bench (`src/data/pi.json`): printed by `scripts/pi-bench.sh <music folder>`, run on the Pi. Read-only; prints no
   host names, addresses or song names. Replaced the listening chart, which could have shown when Cayl is home.
 - Copy that belongs to no single project lives in `src/config/copy.ts`. Current wording is interim; Cayl rewrites it.
@@ -158,7 +159,7 @@ Interactive ones are custom elements, so they start again by themselves after a 
 - Layers are radio buttons and CSS; compositions are HTML. Both work without JS.
 
 ### Control chart
-- Individuals and moving-range chart: limits are mean ± 2.66 × the average moving range of the first 10 weeks. A point is
+- Individuals and moving-range chart: limits are mean ± 2.66 × the average moving range of the first 10 games. A point is
   flagged beyond a limit or as the eighth in a row on one side. Ratings drift by nature, so a flag means "the level has moved".
 
 ### Drafting grid
@@ -221,3 +222,8 @@ Interactive ones are custom elements, so they start again by themselves after a 
 | 3 Content | Final links, real chess and Pi data; Cayl writes headline, project copy, bio; headshot; DRAM case study; resume | No interim wording left in `src/config/copy.ts` |
 | 4 Polish | OG images, JSON-LD, analytics, responsive and accessibility QA | Lighthouse targets met on mobile; keyboard-only and screen-reader pass |
 | 5 Launch | URL on LinkedIn, GitHub profile README, resume header, email signature | Links live |
+
+**Text sheet** (phase 3): https://claude.ai/artifact/T9myd4hM4YdYf6y8antd1V, private to Cayl. Every line of text on the
+site, one box each. Edits are in its database, collection `text`, one document per box: `text` (new wording), `was` (what
+the site said), `src` (file to change). Same `text` and `was` means keep it; an empty `text` means take the line out.
+Boxes with `|` or line breaks are tables and lists. Notes are in the document `note`.

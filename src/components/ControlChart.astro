@@ -1,19 +1,18 @@
 ---
 // Chess rating as an individuals and moving-range (I-MR) control chart. Data: src/data/chess.json, written by
-// `pnpm chess <username>`. Without it production shows nothing; dev and previews show labelled sample data.
-import { showDrafts } from '../config/stage';
+// `pnpm chess <username>`. Without it the page shows no chart.
 
 interface Chess {
   updated: string;
-  weeks: { week: string; rating: number; games: number }[];
+  kind: string;
+  /** One entry per rated game, in order: the rating after it. */
+  games: { date: string; rating: number }[];
 }
-const files = import.meta.glob<Chess>('../data/chess*.json', { import: 'default', eager: true });
-const real = files['../data/chess.json'];
-const data = real ?? (showDrafts ? files['../data/chess.sample.json'] : undefined);
+const [data] = Object.values(import.meta.glob<Chess>('../data/chess.json', { import: 'default', eager: true }));
 
-const BASE = 10; // weeks that set the limits
-const enough = data && data.weeks.length >= BASE + 2;
-const v = data?.weeks.map((w) => w.rating) ?? [];
+const BASE = 10; // games that set the limits
+const enough = data && data.games.length >= BASE + 2;
+const v = data?.games.map((g) => g.rating) ?? [];
 const base = v.slice(0, BASE);
 const mean = base.reduce((a, b) => a + b, 0) / base.length;
 const mr = base.slice(1).reduce((a, b, i) => a + Math.abs(b - base[i]), 0) / (base.length - 1);
@@ -34,19 +33,19 @@ const hi = Math.max(ucl, ...v) + 10;
 const x = (i: number) => 1.5 + (i * 97) / Math.max(1, v.length - 1);
 const y = (r: number) => ((hi - r) / (hi - lo)) * 100;
 const pt = (i: number) => `${x(i).toFixed(2)} ${y(v[i]).toFixed(2)}`;
-const month = (d: string) => new Date(`${d}T00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
-const months = (data?.weeks ?? []).flatMap((w, i, all) => (i === 0 || month(w.week) !== month(all[i - 1].week) ? [{ i, name: month(w.week) }] : []));
+const day = (d: string) => new Date(`${d}T00:00Z`).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const marks = v.flatMap((_, i) => (i === 0 || (i + 1) % 5 === 0 ? [i] : []));
 const rounded = (n: number) => Math.round(n);
 ---
 
 {
   enough && (
     <section>
-      <h2>Chess rating, under control</h2>
+      <h2>{shift < 0 ? 'Chess rating, under control' : 'Chess rating, out of control'}</h2>
       <div
         class="chart"
         role="img"
-        aria-label={`Control chart of weekly chess rating. Center line ${rounded(mean)}, limits ${rounded(lcl)} and ${rounded(ucl)}, latest ${v.at(-1)}. ${shift < 0 ? 'No point breaks a control rule.' : `The first point to break a rule is the week of ${data.weeks[shift].week}.`}`}
+        aria-label={`Control chart of chess rating after each game. Center line ${rounded(mean)}, limits ${rounded(lcl)} and ${rounded(ucl)}, latest ${v.at(-1)}. ${shift < 0 ? 'No point breaks a control rule.' : `The first point to break a rule is game ${shift + 1}.`}`}
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           <rect width={(x(BASE - 1) + x(BASE)) / 2} height="100" />
@@ -55,18 +54,20 @@ const rounded = (n: number) => Math.round(n);
           <path class="run" d={`M${v.map((_, i) => pt(i)).join('L')}`} />
           {v.map((r, i) => (
             <path class:list={['dot', { out: flags[i] }]} d={`M${pt(i)}h0`}>
-              <title>{`Week of ${data.weeks[i].week}: ${r}, ${data.weeks[i].games} games`}</title>
+              <title>{`Game ${i + 1}, ${day(data.games[i].date)}: ${r}`}</title>
             </path>
           ))}
         </svg>
         <span class="lim" style={`top:${y(ucl)}%`}>UCL {rounded(ucl)}</span>
         <span class="lim" style={`top:${y(mean)}%`}>Mean {rounded(mean)}</span>
         <span class="lim" style={`top:${y(lcl)}%`}>LCL {rounded(lcl)}</span>
-        {months.map((m) => <span class="month" style={`left:${x(m.i)}%`}>{m.name}</span>)}
+        {marks.map((i) => <span class:list={['mark', { start: !i }]} style={`left:${x(i)}%`}>{i ? i + 1 : 'Game 1'}</span>)}
       </div>
       <p class="dim">
-        Rating at the end of each week. The shaded weeks set the center line and 3σ limits. Red points break a control
-        rule, so the process has shifted. {real ? `Updated ${data.updated}.` : 'Sample data.'}
+        Rating after each of {v.length} rated {data.kind} games, {day(data.games[0].date)} to {day(data.games.at(-1)!.date)}. The
+        shaded games set the center line and 3σ limits.{' '}
+        {shift < 0 ? 'No point breaks a control rule.' : 'Red points break a control rule: the level has moved.'}{' '}
+        Updated {data.updated}.
       </p>
     </section>
   )
@@ -123,9 +124,14 @@ const rounded = (n: number) => Math.round(n);
     transform: translateY(-50%);
     white-space: nowrap;
   }
-  .month {
+  .mark {
     position: absolute;
     top: calc(100% + 12px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .start {
+    transform: none;
   }
   p {
     margin: 12px 0 0;

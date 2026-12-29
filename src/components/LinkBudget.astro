@@ -1,8 +1,7 @@
 ---
 // What the Raspberry Pi can carry: how many phones each stage of the music server could feed at once, per audio
 // format, and which stage runs out first. Data: src/data/pi.json, printed by scripts/pi-bench.sh on the Pi itself.
-// Without it production shows nothing; dev and previews show labelled sample data.
-import { showDrafts } from '../config/stage';
+// Without it the page shows no chart.
 
 interface Bench {
   updated: string;
@@ -18,9 +17,7 @@ interface Bench {
   idleC: number | null;
   loadC: number | null;
 }
-const files = import.meta.glob<Bench>('../data/pi*.json', { import: 'default', eager: true });
-const real = files['../data/pi.json'];
-const d = real ?? (showDrafts ? files['../data/pi.sample.json'] : undefined);
+const [d] = Object.values(import.meta.glob<Bench>('../data/pi.json', { import: 'default', eager: true }));
 
 // kbps read from the drive and kbps sent to the phone. Lossless formats at their full PCM rate; FLAC files are smaller.
 const formats = [
@@ -72,7 +69,8 @@ const START = 1;
       <p class="dim">
         Phones each stage could feed at once. The red stage runs out first. {`${d.model}, ${d.memoryGB} GB. `}
         {d.songs.toLocaleString('en-US')} songs, {d.libraryGB} GB. {d.idleC && d.loadC && `${d.idleC} °C idle, ${d.loadC} °C converting. `}
-        {real ? `Measured ${d.updated}.` : 'Sample data.'}
+        {d.link === 'Wi-Fi' && 'Wi-Fi is counted at its link rate; what gets through is lower and shared. '}
+        Measured {d.updated}.
       </p>
     </link-budget>
   )

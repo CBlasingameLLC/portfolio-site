@@ -1,0 +1,13 @@
+{
+  "updated": "2026-12-29",
+  "model": "Raspberry Pi 5 Model B Rev 1.1",
+  "memoryGB": 8,
+  "driveMBs": 94,
+  "link": "Wi-Fi",
+  "linkMbps": 433,
+  "convertX": 161,
+  "songs": 2319,
+  "libraryGB": 22,
+  "idleC": 52,
+  "loadC": 64
+}
