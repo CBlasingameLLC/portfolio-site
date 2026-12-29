@@ -1,13 +1,26 @@
 ---
 import SheetLayout from '../layouts/SheetLayout.astro';
 import PageHead from '../components/PageHead.astro';
-import { sheetOf, sheetCount } from '../config/nav';
-
-const { number, dwg } = sheetOf('about');
+import Draft from '../components/Draft.astro';
+import Facts from '../components/Facts.astro';
+import ControlChart from '../components/ControlChart.astro';
+import { facts } from '../config/copy';
+import { dwgOf } from '../config/nav';
 ---
 
-<SheetLayout title="About" sheet={`${number} OF ${sheetCount}`} dwg={dwg} source="src/pages/about.astro">
-  <PageHead kicker={`Sheet ${number}`} title="About">
-    <p class="note">[Phase 2: headshot, a 150 to 250 word bio in your own words, Eagle Scout, and the facts table.]</p>
-  </PageHead>
+<SheetLayout title="About" dwg={dwgOf('about')} source="src/pages/about.astro">
+  <PageHead title="About" />
+  <div class="stack">
+    <Draft><p>[Headshot and a 150 to 250 word bio in your own words.]</p></Draft>
+    <Facts rows={facts} />
+    <ControlChart />
+  </div>
 </SheetLayout>
+
+<style>
+  .stack {
+    display: grid;
+    gap: clamp(40px, 6vw, 88px);
+    margin-top: clamp(36px, 5vw, 64px);
+  }
+</style>

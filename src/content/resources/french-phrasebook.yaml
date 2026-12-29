@@ -1,0 +1,12 @@
+title: Chemin French phrasebook
+summary: Travel French that works offline, with a voice.
+runsOn: Any browser, phone or computer
+tag: Browser
+order: 3
+links:
+  web: https://chemin-phrasebook.vercel.app
+sample:
+  question: "“Où est la correspondance ?” In a Métro station you are looking for…"
+  options: [the exit, the ticket desk, the transfer]
+  answer: 2
+  why: Correspondance is the connection to another line.

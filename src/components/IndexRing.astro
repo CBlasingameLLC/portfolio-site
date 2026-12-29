@@ -1,0 +1,319 @@
+---
+// Index ring navigation (spec §6): a large ring, mostly off-screen, whose rim carries one detent per page.
+// Turning it brings a page under the red index mark. Without JS this is a plain list of links.
+// All geometry is CSS driven by one number, --pos (0 = first page, 1 = second …); the script only moves that number.
+import { ring } from '../config/nav';
+
+const R = 600; // rim radius in px, matched by --r below
+const ARC = 92; // px along the rim between detents
+const DEG = (ARC / R) * (180 / Math.PI);
+const STEPS = 10; // ticks per detent
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const current = ring.findIndex(({ href }) => {
+  const h = href.replace(/\/+$/, '') || '/';
+  return h === '/' ? path === '/' : path === h || path.startsWith(h + '/');
+});
+// Pages that are not on the ring (404, colophon) leave it resting between detents.
+const pos = current >= 0 ? current : -0.5;
+
+const minor: string[] = [];
+const major: string[] = [];
+for (let i = -70; i <= 70 + (ring.length - 1) * STEPS; i++) {
+  const a = (i * DEG * Math.PI) / (STEPS * 180);
+  const isPage = i % STEPS === 0 && i >= 0 && i <= (ring.length - 1) * STEPS;
+  const len = isPage ? 24 : i % STEPS === 0 ? 15 : i % (STEPS / 2) === 0 ? 12 : 8;
+  const at = (r: number) => `${(R + r * Math.cos(a)).toFixed(1)} ${(R + r * Math.sin(a)).toFixed(1)}`;
+  (isPage ? major : minor).push(`M${at(R)}L${at(R - len)}`);
+}
+---
+
+<nav class="index-ring" aria-label="Pages" data-ring style={`--pos:${pos};--deg:${DEG.toFixed(4)}deg`} transition:persist="ring">
+  <svg class="rim" width={2 * R} height={2 * R} aria-hidden="true">
+    <circle cx={R} cy={R} r={R - 0.5}></circle>
+    <path d={minor.join('')}></path>
+    <path class="major" d={major.join('')}></path>
+  </svg>
+  <ul>
+    {
+      ring.map((p, i) => (
+        <li>
+          <a href={p.href} style={`--i:${i}`} aria-current={i === current ? 'page' : undefined} draggable="false">
+            {p.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  /* Without JS: a plain row of links. */
+  .index-ring {
+    max-width: 1480px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    font: 500 20px/1.2 var(--font-display);
+    color: var(--pm);
+    text-decoration: none;
+  }
+  a[aria-current],
+  a:hover {
+    color: var(--ink);
+  }
+  .rim {
+    display: none;
+  }
+
+  /* With JS: the ring. */
+  :global(.js) .index-ring {
+    --r: 600px;
+    --cx: calc(70px - var(--r));
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--rail);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    view-transition-name: ring;
+  }
+  :global(.js) .index-ring[data-drag] {
+    cursor: grabbing;
+  }
+  :global(.js) .rim {
+    display: block;
+    position: absolute;
+    max-width: none;
+    left: calc(var(--cx) - var(--r));
+    top: calc(50% - var(--r));
+    transform: rotate(calc(var(--turn, 0deg) - var(--pos) * var(--deg)));
+    pointer-events: none;
+  }
+  .rim circle,
+  .rim path {
+    fill: none;
+    stroke: var(--line);
+  }
+  .rim .major {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  :global(.js) .index-ring ul {
+    display: block;
+  }
+  :global(.js) .index-ring a {
+    --a: calc((var(--i) - var(--pos)) * var(--deg));
+    --rr: calc(var(--r) + 6px);
+    position: absolute;
+    left: var(--cx);
+    top: 50%;
+    padding: 12px 8px;
+    white-space: nowrap;
+    transform-origin: 0 50%;
+    transform: translate(calc(var(--rr) * cos(var(--a))), calc(var(--rr) * sin(var(--a)) - 50%)) rotate(var(--a));
+    transition: color 0.18s;
+    -webkit-user-drag: none;
+  }
+  :global(.js) .index-ring:global([data-drag]) a {
+    color: var(--pm);
+    cursor: grabbing;
+  }
+  :global(.js) .index-ring:global([data-drag]) a:global([data-near]) {
+    color: var(--ink);
+  }
+  /* The fixed index mark. */
+  :global(.js) .index-ring::after {
+    content: '';
+    position: absolute;
+    left: 26px;
+    top: calc(50% - 1px);
+    width: 52px;
+    height: 2px;
+    background: var(--acc);
+    pointer-events: none;
+  }
+
+  @media (max-width: 799px) {
+    :global(.js) .index-ring {
+      --turn: -90deg;
+      --bar: calc(92px + env(safe-area-inset-bottom, 0px));
+      top: auto;
+      width: 100%;
+      height: var(--bar);
+      background: var(--paper);
+      border-top: 1px solid var(--hair);
+    }
+    :global(.js) .rim {
+      left: calc(50% - var(--r));
+      top: 22px;
+    }
+    :global(.js) .index-ring a {
+      --rr: calc(var(--r) - 45px);
+      left: 50%;
+      top: calc(22px + var(--r));
+      padding: 14px 10px;
+      font-size: 18px;
+      transform-origin: 50% 50%;
+      transform: translate(calc(var(--rr) * sin(var(--a)) - 50%), calc(var(--rr) * cos(var(--a)) * -1 - 50%)) rotate(var(--a));
+    }
+    :global(.js) .index-ring::after {
+      left: calc(50% - 1px);
+      top: 12px;
+      width: 2px;
+      height: 40px;
+    }
+  }
+</style>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { notch, spring } from '../scripts/spring';
+
+  const ARC = 92;
+  const narrow = matchMedia('(max-width: 799px)');
+  const el = document.querySelector<HTMLElement>('[data-ring]');
+  if (el) setup(el);
+
+  function setup(ring: HTMLElement) {
+    const links = [...ring.querySelectorAll('a')];
+    const N = links.length;
+    const clamp = (v: number, lo = 0, hi = N - 1) => Math.max(lo, Math.min(hi, v));
+    const norm = (p: string) => p.replace(/\/+$/, '') || '/';
+    const indexOf = (path: string) =>
+      links.findIndex((a) => {
+        const h = norm(new URL(a.href).pathname), p = norm(path);
+        return h === '/' ? p === '/' : p === h || p.startsWith(h + '/');
+      });
+
+    // A 404 can live under any path, so the page itself says when it is off the ring.
+    const here = () => (document.querySelector('main[data-off-ring]') ? -1 : indexOf(location.pathname));
+    let page = here();
+    let near = -1;
+    let drag: { id: number; from: number; start: number; moved: number; v: number; at: number; t: number } | null = null;
+
+    const turn = spring(Number(ring.style.getPropertyValue('--pos')) || 0, draw);
+    const turnTo = turn.to;
+
+    function draw(pos: number) {
+      ring.style.setProperty('--pos', pos.toFixed(4));
+      const n = Math.abs(pos - Math.round(pos)) < 0.35 ? Math.round(pos) : -1;
+      if (n === near) return;
+      near = n;
+      links.forEach((a, i) => a.toggleAttribute('data-near', i === n));
+      if (drag && n >= 0) navigator.vibrate?.(4); // a detent passing under the mark
+    }
+
+    // At rest the ring also shows reading progress: it creeps toward the next detent as the page scrolls.
+    function rest() {
+      if (page < 0) return -0.5;
+      if (page === N - 1) return page;
+      const room = document.documentElement.scrollHeight - innerHeight;
+      return page + (room > 40 ? Math.min(1, Math.max(0, scrollY / room)) * 0.8 : 0);
+    }
+
+    const along = (e: PointerEvent) => (narrow.matches ? e.clientX : e.clientY);
+    ring.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      drag = { id: e.pointerId, from: along(e), start: turn.pos, moved: 0, v: 0, at: along(e), t: e.timeStamp };
+    });
+    addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const x = along(e), dt = Math.max(1, e.timeStamp - drag.t);
+      drag.v = 0.7 * drag.v + 0.3 * ((x - drag.at) / dt);
+      drag.at = x;
+      drag.t = e.timeStamp;
+      drag.moved = Math.max(drag.moved, Math.abs(x - drag.from));
+      if (drag.moved < 6) return;
+      if (!ring.hasAttribute('data-drag')) {
+        ring.setAttribute('data-drag', '');
+        turn.held = true;
+        ring.setPointerCapture(e.pointerId);
+      }
+      turnTo(notch(clamp(drag.start - (x - drag.from) / ARC, -0.4, N - 0.6)));
+    });
+    const end = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      turn.held = false;
+      ring.removeAttribute('data-drag');
+      if (d.moved < 6 || e.type === 'pointercancel') return turnTo(rest());
+      // A flick carries on by its speed; then the ring settles in the nearest detent and opens that page.
+      const flick = e.timeStamp - d.t < 80 ? d.v * 130 : 0;
+      go(clamp(Math.round(d.start - (d.at - d.from + flick) / ARC)));
+    };
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+    // A drag that ends on a label must not also count as a click on it.
+    let dragged = false;
+    ring.addEventListener('pointerup', () => { dragged = ring.hasAttribute('data-drag'); setTimeout(() => (dragged = false)); }, true);
+    ring.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+    ring.addEventListener('dragstart', (e) => e.preventDefault());
+
+    let wheel = 0, hold = 0;
+    ring.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.timeStamp < hold) return;
+      wheel += e.deltaY || e.deltaX;
+      if (Math.abs(wheel) < 50) return;
+      const i = clamp((page < 0 ? (wheel > 0 ? -1 : 0) : page) + Math.sign(wheel));
+      wheel = 0;
+      hold = e.timeStamp + 420;
+      if (i !== page) go(i);
+    }, { passive: false });
+
+    // Keyboard: Tab and arrows turn the ring to the focused page; Enter opens it.
+    links.forEach((a, i) => {
+      a.addEventListener('focus', () => { if (a.matches(':focus-visible')) turnTo(i); });
+      a.addEventListener('blur', () => { if (!drag) turnTo(rest()); });
+      a.addEventListener('keydown', (e) => {
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        links[clamp(i + d)].focus();
+      });
+    });
+
+    function go(i: number) {
+      if (norm(location.pathname) === norm(new URL(links[i].href).pathname)) return turnTo(rest());
+      turnTo(i);
+      navigate(links[i].href);
+    }
+
+    addEventListener('scroll', () => { if (!drag && !leaving) turnTo(rest()); }, { passive: true });
+    addEventListener('resize', () => turnTo(rest()));
+
+    let leaving = false, dir = 'fwd';
+    document.addEventListener('astro:before-preparation', (e) => {
+      const to = indexOf(e.to.pathname);
+      leaving = true;
+      dir = to < page ? 'back' : 'fwd';
+      document.documentElement.dataset.dir = dir;
+      turnTo(to < 0 ? -0.5 : to);
+    });
+    document.addEventListener('astro:before-swap', (e) => { e.newDocument.documentElement.dataset.dir = dir; });
+    document.addEventListener('astro:page-load', () => {
+      leaving = false;
+      page = here();
+      links.forEach((a, i) => (i === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+      turnTo(rest());
+    });
+    draw(turn.pos);
+  }
+</script>

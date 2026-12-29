@@ -1,77 +1,79 @@
 ---
 import SheetLayout from '../layouts/SheetLayout.astro';
-import Redline from '../components/Redline.astro';
-import DimensionLine from '../components/DimensionLine.astro';
-import { sheetOf, sheetCount } from '../config/nav';
-import { site } from '../config/site';
+import LanguageLine from '../components/LanguageLine.astro';
+import Microscope from '../components/Microscope.astro';
+import WorkRows from '../components/WorkRows.astro';
+import { dwgOf, isPublished } from '../config/nav';
+import { projectHref, publishedProjects } from '../lib/projects';
 
-const { number, dwg } = sheetOf('index');
+const projects = await publishedProjects();
+const featured = projects.filter((p) => p.data.featured && p.data.category !== 'web').slice(0, 3);
+const websites = projects.filter((p) => p.data.category === 'web');
 ---
 
-<SheetLayout title="Index" sheet={`${number} OF ${sheetCount}`} dwg={dwg} source="src/pages/index.astro">
+<SheetLayout title="Index" dwg={dwgOf('index')} source="src/pages/index.astro">
   <section class="hero">
-    <h1 class="disp">Electrical engineering at Texas State. I build the hardware first, then the software that runs on it.</h1>
-    <div class="side">
-      <Redline rev="A">Only finished and in-progress work appears on these sheets.</Redline>
-      <div class="ctas">
-        <a class="cta" href="/resume/">Resume (PDF) ↓</a>
-        <a class="cta" href="/work/">Work →</a>
-        <a class="cta" href="#contact">Contact</a>
-      </div>
+    <div>
+      <LanguageLine />
+      <p class="go">
+        <a href="/work/">Work</a>
+        <a href="/resources/">Resources</a>
+        {isPublished('resume') && <a href="/resume/">Resume</a>}
+        <a href="#contact">Contact</a>
+      </p>
     </div>
-    <div class="dimrow"><DimensionLine label="Hardware, then software" /></div>
+    <Microscope />
   </section>
-
-  <section aria-labelledby="notes-h">
-    <h2 id="notes-h" class="label">Notes:</h2>
-    <ol class="notes">
-      <li>B.S. Electrical Engineering, {site.school} (in progress).</li>
-      <li>Eagle Scout, Troop 333.</li>
-      <li>High school salutatorian.</li>
-      <li>Full-ride scholarship recipient.</li>
-    </ol>
-  </section>
+  {
+    featured.length > 0 && (
+      <section class="recent">
+        <h2>Recent work</h2>
+        <WorkRows projects={featured} level={3} />
+        {websites.length > 0 && (
+          <p class="sites">
+            <span class="dim">Websites</span>
+            {websites.map((p) => <a href={projectHref(p)}>{p.data.title}</a>)}
+          </p>
+        )}
+      </section>
+    )
+  }
 </SheetLayout>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 28px 40px;
-    align-items: end;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: center;
   }
-  h1 {
-    font-size: clamp(30px, 4.6vw, 58px);
-    line-height: 1.04;
-    margin: 0;
-    max-width: 19ch;
-  }
-  .side {
-    display: grid;
-    gap: 18px;
-    align-content: end;
-  }
-  .ctas {
+  .go {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 20px;
+    gap: 8px 28px;
+    margin: 28px 0 0;
+    font-size: 18px;
   }
-  .dimrow {
-    grid-column: 1 / -1;
-    margin-top: 10px;
+  .go a {
+    padding: 8px 0;
   }
-  h2 {
-    margin: 0 0 8px;
-    font-weight: 400;
+  .recent {
+    margin-top: clamp(64px, 9vw, 128px);
   }
-  .notes {
-    margin: 0;
-    padding-left: 2.2em;
-    font: 12px/1.9 var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .recent h2 {
+    margin: 0 0 28px;
+    font-size: clamp(28px, 3vw, 42px);
   }
-  @media (max-width: 639px) {
+  .sites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 18px 0 0;
+  }
+  .sites :is(a, span) {
+    padding: 6px 0;
+  }
+  @media (max-width: 1099px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
     }

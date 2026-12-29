@@ -1,0 +1,55 @@
+---
+title: DRAM die fragment under SEM and EDS
+summary: "Eight backscatter fields, 1,000× to 120,000×, and one EDS map of a 16 Mbit part. Tungsten line width 928 ± 60 nm, n = 5."
+category: engineering
+status: shipped
+role: Imaging and measurement
+stack: ["Thermo Scientific Axia ChemiSEM", "Backscatter imaging", "EDS mapping"]
+started: 2026-11-18
+featured: true
+order: 1
+cover: ./die-20000x.jpg
+---
+
+import Draft from '../../../components/Draft.astro';
+import ElementMap from '../../../components/ElementMap.astro';
+import LineGauge from '../../../components/LineGauge.astro';
+import Microscope from '../../../components/Microscope.astro';
+
+<Microscope wide />
+
+## Read a line width
+
+<LineGauge />
+
+## Measured on the instrument
+
+| Feature | Size |
+|---|---|
+| Tungsten line width, n = 5 | 928 ± 60 nm |
+| Space between tungsten lines | 770 nm |
+| Tungsten plug diameter, n = 2 | 665 nm |
+| Array line pitch | 1.106 µm |
+| Narrowest straight line | 285 nm |
+| Ring outer diameter | 569 nm |
+
+## What it is made of
+
+<ElementMap />
+
+## Acquisition
+
+| Setting | Value |
+|---|---|
+| Instrument | Thermo Scientific Axia ChemiSEM, tungsten filament |
+| Accelerating voltage | 20 kV |
+| Detector | CBS, all four segments summed |
+| Working distance | 11.2 mm |
+| Image | 1536 × 1024 px, 6 µs dwell |
+| EDS map | 768 × 512 px over 138.1 × 92.1 µm, 132 s, 1.54 M counts |
+
+<Draft>
+
+[Decisions: why backscatter, why 20 kV, how the edges were called, what you would do differently. Say where the work was AI-assisted.]
+
+</Draft>

@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import SheetLayout from '../../layouts/SheetLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { sheetOf, sheetCount } from '../../config/nav';
+import CategoryLinks from '../../components/CategoryLinks.astro';
+import WorkRows from '../../components/WorkRows.astro';
+import { dwgOf } from '../../config/nav';
 import { categories, type Category } from '../../config/taxonomy';
 import { publishedProjects } from '../../lib/projects';
 
@@ -10,30 +12,22 @@ import { publishedProjects } from '../../lib/projects';
 export const getStaticPaths = (async () => {
   const projects = await publishedProjects();
   return (Object.keys(categories) as Category[])
-    .map((category) => ({ category, items: projects.filter((p) => p.data.category === category) }))
-    .filter(({ items }) => items.length > 0)
-    .map(({ category, items }) => ({ params: { category }, props: { category, items } }));
+    .filter((category) => projects.some((p) => p.data.category === category))
+    .map((category) => ({ params: { category }, props: { category, projects } }));
 }) satisfies GetStaticPaths;
 
-const { category, items } = Astro.props;
-const { number, dwg } = sheetOf('work');
-const label = categories[category as Category];
+const { category, projects } = Astro.props;
+const label = categories[category];
 ---
 
-<SheetLayout title={`Work: ${label}`} sheet={`${number} OF ${sheetCount}`} dwg={dwg} source="src/pages/work/[category].astro">
-  <PageHead kicker={`Sheet ${number} · ${label}`} title={label} />
-  <ul class="list">
-    {items.map((p) => <li><a href={`/work/${p.id}/`}>{p.data.title}</a></li>)}
-  </ul>
+<SheetLayout
+  title={`Work: ${label}`}
+  dwg={dwgOf('work')}
+  source="src/pages/work/[category].astro"
+  next={{ label: 'All work', href: '/work/' }}
+  card="work"
+>
+  <PageHead title={label} />
+  <CategoryLinks projects={projects} current={category} />
+  <WorkRows projects={projects.filter((p) => p.data.category === category)} />
 </SheetLayout>
-
-<style>
-  .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 8px;
-    font-size: 17px;
-  }
-</style>

@@ -1,0 +1,148 @@
+---
+// Next-sheet link, contact links and a one-line title block.
+import { site } from '../config/site';
+import { availability } from '../config/copy';
+import { pages, ring } from '../config/nav';
+import { lastModified, shortRev } from '../lib/git';
+
+interface Props {
+  dwg: string;
+  source: string;
+  next?: { label: string; href: string } | null;
+}
+const { dwg, source } = Astro.props;
+const here = ring.findIndex((p) => p.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, ''));
+const next = Astro.props.next === undefined ? ring[(here + 1) % ring.length] : Astro.props.next;
+const date = lastModified(source);
+// The scanned signature appears once src/assets/signature.svg exists (single path, stroke="currentColor").
+const signature = Object.values(
+  import.meta.glob<string>('../assets/signature.svg', { query: '?raw', import: 'default', eager: true })
+)[0];
+---
+
+<footer class="site-foot" id="contact">
+  {
+    next && (
+      <a class="next" href={next.href}>
+        {next.label}
+        <svg viewBox="0 0 48 24" width="48" height="24" aria-hidden="true">
+          <path d="M0 12H46M36 2L46 12L36 22" />
+        </svg>
+      </a>
+    )
+  }
+  {availability && <p class="open">{availability}</p>}
+  <div class="cols">
+    <ul aria-label="Contact">
+      <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+      <li><a href={site.contact.github}>GitHub</a></li>
+      <li><a href={site.contact.linkedin}>LinkedIn</a></li>
+      {pages.filter((p) => p.place === 'footer').map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+    </ul>
+    {signature && <div class="sig"><Fragment set:html={signature} /></div>}
+    <dl aria-label="Title block">
+      <div>
+        <dt>Drawing</dt>
+        <dd>
+          <button class="js-only" type="button" data-grid title="Drafting grid" aria-label={`${dwg}, show the drafting grid`}>{dwg}</button>
+          <span class="no-js">{dwg}</span>
+        </dd>
+      </div>
+      <div><dt>Rev</dt><dd>{shortRev()}</dd></div>
+      <div><dt>Updated</dt><dd><time datetime={date}>{date}</time></dd></div>
+    </dl>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    margin-top: clamp(72px, 10vw, 150px);
+    padding-bottom: 36px;
+  }
+  .next {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-top: 1px solid var(--line);
+    padding: 30px 0 clamp(44px, 6vw, 80px);
+    font: 500 clamp(30px, 4.4vw, 60px) / 1.05 var(--font-display);
+    text-decoration: none;
+  }
+  .next path {
+    fill: none;
+    stroke: var(--pm);
+    stroke-width: 2;
+  }
+  .next svg {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .next:hover svg {
+    transform: translateX(10px);
+  }
+  .next:hover path {
+    stroke: var(--acc);
+  }
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px 40px;
+    border-top: 1px solid var(--hair);
+    padding-top: 18px;
+    font-size: 15px;
+  }
+  ul,
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+  dl {
+    color: var(--pm);
+  }
+  dl div {
+    display: flex;
+    gap: 8px;
+  }
+  dd {
+    margin: 0;
+    font: 13px/1.85 var(--font-mono);
+  }
+  dd button {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+  dd button:hover {
+    color: var(--ink);
+  }
+  .open {
+    margin: 0;
+    padding: 22px 0 14px;
+    border-top: 1px solid var(--hair);
+    font: 500 23px/1.2 var(--font-display);
+  }
+  .open + .cols {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .sig :global(svg) {
+    display: block;
+    height: 38px;
+    width: auto;
+  }
+  @media (max-width: 799px) {
+    :global(.js) .site-foot {
+      padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+</style>
